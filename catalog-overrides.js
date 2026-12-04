@@ -25,6 +25,10 @@ window.MM_ADMIN_CATALOG = {
       "cc": null,
       "olx": "",
       "identificationNote": ""
+    },
+    {
+      "id": "kavasaki-vulkan-900-2013-kavasaki-vulkan",
+      "hidden": true
     }
   ],
   "categories": []
