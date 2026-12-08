@@ -58,6 +58,36 @@ window.MM_ADMIN_CATALOG = {
       "olx": "",
       "identificationNote": "",
       "accessoryCategory": false
+    },
+    {
+      "id": "kovi-lite-300-2026",
+      "name": "Kovi lite 300 2026",
+      "displayName": "Kovi lite 300 2026",
+      "brand": "Kovi",
+      "cat": "Ендуро",
+      "type": "Ендуро",
+      "priceRaw": "2880$",
+      "priceUah": 2880,
+      "cur": "UAH",
+      "stock": "1",
+      "badge": "",
+      "cc": 300,
+      "img": "assets/admin/kovi-lite-300-2026.jpg",
+      "gallery": [
+        "assets/admin/kovi-lite-300-2026.jpg",
+        "assets/admin/kovi-lite-300-2026-2.jpg",
+        "assets/admin/kovi-lite-300-2026-3.jpg",
+        "assets/admin/kovi-lite-300-2026-4.jpg",
+        "assets/admin/kovi-lite-300-2026-5.jpg",
+        "assets/admin/kovi-lite-300-2026-6.jpg",
+        "assets/admin/kovi-lite-300-2026-7.jpg"
+      ],
+      "ar": 0.75,
+      "desc": "V Висота по сідлу, мм 960\nV Виробник ZONGSHEN. Модель NB300F Маркування\nZS174MN. Бензиновий, із системою водяного охолодження, одноциліндровий з балансувальним валом.\nV Обʼєм, куб. см 279\nV Максимальна потужність, к.с./об.хв. 28 / 8 500\nV Крутний момент, Нм/об.хв. 23 / 7500\nV Плоскороссельний карбюратор PWK34\nV КПП - механічна, 6 ступенева\nV Максимальна швидкість, км/год ≥108\nV Бак ємністю 9,5 літрів\nV Розмір шин зад 110/100-18 перед 80/100-21\nV Споряджена маса - 123кг",
+      "source": "",
+      "olx": "",
+      "identificationNote": "",
+      "accessoryCategory": false
     }
   ],
   "categories": []
