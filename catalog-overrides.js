@@ -246,6 +246,10 @@ window.MM_ADMIN_CATALOG = {
     {
       "id": "quadraterra-300-4x4-2026-novyy",
       "hidden": true
+    },
+    {
+      "id": "fada-elite",
+      "hidden": true
     }
   ],
   "categories": []
