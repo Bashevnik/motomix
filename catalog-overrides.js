@@ -37,7 +37,7 @@ window.MM_ADMIN_CATALOG = {
       "brand": "Geon",
       "cat": "",
       "type": "Ендуро",
-      "priceRaw": "",
+      "priceRaw": "2800$",
       "priceUah": 2800,
       "cur": "UAH",
       "stock": "",
