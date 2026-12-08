@@ -176,6 +176,36 @@ window.MM_ADMIN_CATALOG = {
       "olx": "",
       "identificationNote": "",
       "accessoryCategory": false
+    },
+    {
+      "id": "fada-cross-way",
+      "name": "FADA CROSS WAY",
+      "displayName": "FADA CROSS WAY",
+      "brand": "Fada",
+      "cat": "Трицикли",
+      "type": "Трицикли",
+      "priceRaw": "42000 грн",
+      "priceUah": 42000,
+      "cur": "UAH",
+      "stock": "",
+      "badge": "",
+      "cc": null,
+      "img": "assets/admin/fada-cross-way.jpg",
+      "gallery": [
+        "assets/admin/fada-cross-way.jpg",
+        "assets/admin/fada-cross-way-2.jpg",
+        "assets/admin/fada-cross-way-3.jpg",
+        "assets/admin/fada-cross-way-4.jpg",
+        "assets/admin/fada-cross-way-5.jpg",
+        "assets/admin/fada-cross-way-6.jpg",
+        "assets/admin/fada-cross-way-7.jpg"
+      ],
+      "ar": 0.75,
+      "desc": "Пропонуємо в наявності електро трицикл FADA CROSS WAY.\n\nВантажопідйомність - 150 кг,\nМаксимальна швидкість - 48 км/год,\nЗапас ходу - 60 км,\nПотужність електродвигуна - 1200 Вт,\nАКБ - 72V 25Ah.",
+      "source": "",
+      "olx": "",
+      "identificationNote": "",
+      "accessoryCategory": false
     }
   ],
   "categories": []
