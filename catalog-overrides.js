@@ -238,6 +238,10 @@ window.MM_ADMIN_CATALOG = {
     {
       "id": "kovi-jn-250-2026-motard",
       "hidden": true
+    },
+    {
+      "id": "mototsykl-kovi-jnr-250pro-novyy",
+      "hidden": true
     }
   ],
   "categories": []
