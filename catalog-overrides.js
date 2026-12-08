@@ -29,6 +29,35 @@ window.MM_ADMIN_CATALOG = {
     {
       "id": "kavasaki-vulkan-900-2013-kavasaki-vulkan",
       "hidden": true
+    },
+    {
+      "id": "geon-gns-300-dakar",
+      "name": "Geon GNS 300 2026 Dakar",
+      "displayName": "Geon GNS 300 2026 Dakar",
+      "brand": "Geon",
+      "cat": "",
+      "type": "Ендуро",
+      "priceRaw": "",
+      "priceUah": 2800,
+      "cur": "UAH",
+      "stock": "",
+      "badge": "",
+      "cc": 300,
+      "img": "assets/admin/geon-gns-300-dakar.jpg",
+      "gallery": [
+        "assets/admin/geon-gns-300-dakar.jpg",
+        "assets/admin/geon-gns-300-dakar-2.jpg",
+        "assets/admin/geon-gns-300-dakar-3.jpg",
+        "assets/admin/geon-gns-300-dakar-4.jpg",
+        "assets/admin/geon-gns-300-dakar-5.jpg",
+        "assets/admin/geon-gns-300-dakar-6.jpg"
+      ],
+      "ar": 0.75,
+      "desc": "Технічні характеристики Geon Dakar GNS 300R (4V) POWER\n\nДвигун / Трансмісія\n\n\n\nТип двигуна\n\n1-циліндр, 4-х тактний, DOHC, 4-клапанний, з баланс-валом (ZS182MN)\n\nОхолодження:\n\nрідинне\n\nРобочий об'єм (см3)\n\n299\n\nМакс. потужність (к.с / при об / хв)\n\n32 / 9400 \n\nМакс. крутний момент (Нм / при об / хв)\n\n30 / 7000 \n\nДіаметр / хід поршня (мм)\n\n74 х 65 \n\nПаливна система\n\nкарбюратор Nibbi Racing PWK34\n\nСистема запалювання\n\nCDI\n\nСистема пуску\n\nелектростартер\n\nКПП / головна передача\n\n6 ступінчастий механічний / 520 ланцюг\n\nШасі\n\n\n\nРама\n\nсталева трубчаста \n\nПередня підвіска\n\nтелескопічна вилка перевернутого типу з набором регулювань, Ø 47 мм, хід 265 мм\n\nЗадня підвіска\n\nалюмінієвий маятник, пневмогидравлический моноамортизатор з набором регулювань, хід 110 мм\n\nГальма, переднє / заднє\n\nдисковий Ø 240 мм, 2-х поршневий супорт / дисковий Ø 240 мм, однопоршневою супорт\n\nШини, передня / задня\n\n80 / 100-21 / 100/ 90-18\n\nЗагальні дані\n\n\n\nДхШхВ (мм)\n\n2100 × 800 × 1270\n\nКолісна база (мм)\n\n1440\n\nВисота по сидінню (мм)\n\n940\n\nДорожній просвіт (мм)\n\n320\n\nСуха вага (кг)\n\n120\n\nОбсяг паливного бака (л)\n\n7\n\nМаксимальна швидкість (км / год)\n\n130",
+      "source": "",
+      "olx": "",
+      "identificationNote": "",
+      "accessoryCategory": false
     }
   ],
   "categories": []
