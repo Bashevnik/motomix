@@ -118,6 +118,35 @@ window.MM_ADMIN_CATALOG = {
       "olx": "",
       "identificationNote": "",
       "accessoryCategory": false
+    },
+    {
+      "id": "sokmoto-e9-gt-2999w",
+      "name": "SokMoto E9 GT 2999w",
+      "displayName": "SokMoto E9 GT 2999w",
+      "brand": "Sokmoto",
+      "cat": "Скутери",
+      "type": "Електроскутери",
+      "priceRaw": "1650$",
+      "priceUah": 1650,
+      "cur": "UAH",
+      "stock": "2",
+      "badge": "",
+      "cc": null,
+      "img": "assets/admin/sokmoto-e9-gt-2999w.jpg",
+      "gallery": [
+        "assets/admin/sokmoto-e9-gt-2999w.jpg",
+        "assets/admin/sokmoto-e9-gt-2999w-2.jpg",
+        "assets/admin/sokmoto-e9-gt-2999w-3.jpg",
+        "assets/admin/sokmoto-e9-gt-2999w-4.jpg",
+        "assets/admin/sokmoto-e9-gt-2999w-5.jpg",
+        "assets/admin/sokmoto-e9-gt-2999w-6.jpg"
+      ],
+      "ar": 0.75,
+      "desc": "Електроскутер Електроскутер SokMoto E9 GT\n2999w 72v 28ah графен \nШвидкість 85км\nКолеса 12\nЗапас хода від 70км залежить від їзди.\nUSB зарядка\nLED освітлення\nПаркінг\nЗадній хід\nБагажник об'ємом 42л\nДискові гальма E9 GT",
+      "source": "",
+      "olx": "",
+      "identificationNote": "",
+      "accessoryCategory": false
     }
   ],
   "categories": []
