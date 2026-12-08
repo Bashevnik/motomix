@@ -234,6 +234,10 @@ window.MM_ADMIN_CATALOG = {
       "olx": "",
       "identificationNote": "",
       "accessoryCategory": false
+    },
+    {
+      "id": "kovi-jn-250-2026-motard",
+      "hidden": true
     }
   ],
   "categories": []
