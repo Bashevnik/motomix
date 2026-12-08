@@ -242,6 +242,10 @@ window.MM_ADMIN_CATALOG = {
     {
       "id": "mototsykl-kovi-jnr-250pro-novyy",
       "hidden": true
+    },
+    {
+      "id": "quadraterra-300-4x4-2026-novyy",
+      "hidden": true
     }
   ],
   "categories": []
