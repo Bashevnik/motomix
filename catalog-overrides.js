@@ -220,10 +220,10 @@ window.MM_ADMIN_CATALOG = {
       "stock": "",
       "badge": "",
       "cc": 250,
-      "img": "assets/admin/kovi-jn-250-2026.jpg",
+      "img": "assets/admin/kovi-jn-250-2026-2.jpg",
       "gallery": [
-        "assets/admin/kovi-jn-250-2026.jpg",
         "assets/admin/kovi-jn-250-2026-2.jpg",
+        "assets/admin/kovi-jn-250-2026.jpg",
         "assets/admin/kovi-jn-250-2026-3.jpg",
         "assets/admin/kovi-jn-250-2026-4.jpg",
         "assets/admin/kovi-jn-250-2026-5.jpg"
