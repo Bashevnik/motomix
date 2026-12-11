@@ -431,6 +431,36 @@ window.MM_ADMIN_CATALOG = {
       "olx": "",
       "identificationNote": "",
       "accessoryCategory": false
+    },
+    {
+      "id": "kovi-lite-300-hs",
+      "name": "Kovi lite 300 HS, kovi lite 300, kovi 300 pro",
+      "displayName": "Kovi lite 300 HS, kovi lite 300, kovi 300 pro",
+      "brand": "Kovi",
+      "cat": "Ендуро",
+      "type": "Ендуро",
+      "priceRaw": "2880$",
+      "priceUah": 2880,
+      "cur": "UAH",
+      "stock": "",
+      "badge": "",
+      "cc": 300,
+      "img": "assets/admin/kovi-lite-300-hs.jpg",
+      "gallery": [
+        "assets/admin/kovi-lite-300-hs.jpg",
+        "assets/admin/kovi-lite-300-hs-2.jpg",
+        "assets/admin/kovi-lite-300-hs-3.jpg",
+        "assets/admin/kovi-lite-300-hs-4.jpg",
+        "assets/admin/kovi-lite-300-hs-5.jpg",
+        "assets/admin/kovi-lite-300-hs-6.jpg",
+        "assets/admin/kovi-lite-300-hs-7.jpg"
+      ],
+      "ar": 0.75,
+      "desc": "",
+      "source": "",
+      "olx": "",
+      "identificationNote": "",
+      "accessoryCategory": false
     }
   ],
   "categories": []
