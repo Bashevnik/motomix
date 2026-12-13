@@ -641,6 +641,35 @@ window.MM_ADMIN_CATALOG = {
       "olx": "",
       "identificationNote": "",
       "accessoryCategory": false
+    },
+    {
+      "id": "geon-gnc-300-dakar-2026",
+      "name": "Geon GNC 300 Dakar 2026",
+      "displayName": "Geon GNC 300 Dakar 2026",
+      "brand": "Kovi",
+      "cat": "Ендуро",
+      "type": "Ендуро",
+      "priceRaw": "2899$",
+      "priceUah": 2899,
+      "cur": "UAH",
+      "stock": "",
+      "badge": "",
+      "cc": 300,
+      "img": "assets/admin/geon-gnc-300-dakar-2026.jpg",
+      "gallery": [
+        "assets/admin/geon-gnc-300-dakar-2026.jpg",
+        "assets/admin/geon-gnc-300-dakar-2026-2.jpg",
+        "assets/admin/geon-gnc-300-dakar-2026-3.jpg",
+        "assets/admin/geon-gnc-300-dakar-2026-4.jpg",
+        "assets/admin/geon-gnc-300-dakar-2026-5.jpg",
+        "assets/admin/geon-gnc-300-dakar-2026-6.jpg"
+      ],
+      "ar": 0.75,
+      "desc": "Загальні характеристики:\n• Двигун 300 см3 (1-циліндр, 4-х тактний, 4-х клапаний, з балансвалом, DOHC)\n• Потужність 29 к.с. \n• Система живлення: карбюратор\n• 5/6 ступінчаста КПП\n• Рідинне охолодження\n• Система пуску Електро/Кікстартер (доступний для 5 ст. КПП)\n• Лед освітлення\n• Цифрова приладова панель\n• Рама сталева, трубчаста\n• Паливний бак 9.5 л.\n• Вага 118 кг\n\nПідвіска:\n• Телескопічна вилка перевернутого типу, з набором регулювань, KKE\n• Алюмінієвий маятник, моно-амортизатор з набором регулювань KKE\n\nКолеса та диски:\n• Алюмінієві диски\n• Покришки з позашляховим малюнком\n• 90/90-21 / 120/90－18\n• Гальма дискові, гідравлічні\n• Передній 2-х поршневий супорт / Задній 1-о поршневий супорт",
+      "source": "",
+      "olx": "",
+      "identificationNote": "",
+      "accessoryCategory": false
     }
   ],
   "categories": []
