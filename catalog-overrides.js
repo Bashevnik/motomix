@@ -835,6 +835,30 @@ window.MM_ADMIN_CATALOG = {
       "olx": "",
       "identificationNote": "",
       "accessoryCategory": false
+    },
+    {
+      "id": "sokmoto-wolf",
+      "name": "SOK MOTO Wolf",
+      "displayName": "SOK MOTO Wolf",
+      "brand": "SOK MOTO",
+      "cat": "Електроскутери",
+      "type": "Електроскутери",
+      "priceRaw": "73000",
+      "priceUah": 73000,
+      "stock": "Уточнюйте наявність",
+      "badge": "Новинка",
+      "img": "assets/new-products/sokmoto-wolf.jpg",
+      "gallery": [
+        "assets/new-products/sokmoto-wolf.jpg"
+      ],
+      "ar": 0.75,
+      "desc": "Електроскутер SOK MOTO Wolf для міських маршрутів. Чорний корпус із помаранчевими акцентами, виразна передня оптика та довге сидіння формують його впізнаваний вигляд. На фото встановлено задній кофр і дзеркала. Лінійка Wolf має електричний привід і різні варіанти акумулятора. Точні параметри батареї, заряджання та запас ходу уточнюйте у менеджера для обраної комплектації.",
+      "source": "https://sokmoto.com/sokmoto-wolf",
+      "cur": "UAH",
+      "cc": null,
+      "olx": "",
+      "identificationNote": "",
+      "accessoryCategory": false
     }
   ],
   "categories": []
