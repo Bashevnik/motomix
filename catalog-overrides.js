@@ -760,6 +760,30 @@ window.MM_ADMIN_CATALOG = {
       "olx": "",
       "identificationNote": "",
       "accessoryCategory": false
+    },
+    {
+      "id": "fada-n9",
+      "name": "FADA N9",
+      "displayName": "FADA N9",
+      "brand": "FADA",
+      "cat": "Електроскутери",
+      "type": "Електроскутери",
+      "priceRaw": "Ціна за запитом",
+      "priceUah": 36000,
+      "stock": "Уточнюйте наявність",
+      "badge": "Новинка",
+      "img": "assets/new-products/fada-n9.jpg",
+      "gallery": [
+        "assets/new-products/fada-n9.jpg"
+      ],
+      "ar": 0.75,
+      "desc": "Компактний електроскутер FADA N9 із низькою підлогою для зручної посадки. На фото - синій кузов, передня фара, круглі дзеркала, задній кофр та переднє дискове гальмо. Формат моделі підходить для повсякденних міських поїздок. У різних випусках N9 відрізняються потужність і тип батареї: перед замовленням уточніть комплектацію та доступний запас ходу.",
+      "source": "https://motomarket.in.ua/fada-n9",
+      "cur": "UAH",
+      "cc": null,
+      "olx": "",
+      "identificationNote": "",
+      "accessoryCategory": false
     }
   ],
   "categories": []
