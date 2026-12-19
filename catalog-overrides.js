@@ -811,6 +811,30 @@ window.MM_ADMIN_CATALOG = {
       "source": "",
       "identificationNote": "",
       "accessoryCategory": false
+    },
+    {
+      "id": "fada-oldi",
+      "name": "FADA OLDi",
+      "displayName": "FADA OLDi",
+      "brand": "FADA",
+      "cat": "Трицикли",
+      "type": "Трицикли",
+      "priceRaw": "38000",
+      "priceUah": 38000,
+      "stock": "Уточнюйте наявність",
+      "badge": "Новинка",
+      "img": "assets/new-products/fada-oldi.jpg",
+      "gallery": [
+        "assets/new-products/fada-oldi.jpg"
+      ],
+      "ar": 0.75,
+      "desc": "Електричний трицикл FADA OLDi для повсякденних поїздок і покупок. На фото - передній багажник, сидіння зі спинкою та підлокітниками, дзеркала й низька підлога. Три колеса дозволяють зупинятися без балансування, як на двоколісному скутері. У лінійці є різні версії двигуна й батареї: комплектацію, запас ходу та допустиме навантаження цього екземпляра уточнюйте у менеджера.",
+      "source": "https://motomarket.in.ua/fada-oldi-max",
+      "cur": "UAH",
+      "cc": null,
+      "olx": "",
+      "identificationNote": "",
+      "accessoryCategory": false
     }
   ],
   "categories": []
