@@ -736,6 +736,30 @@ window.MM_ADMIN_CATALOG = {
       "olx": "",
       "identificationNote": "",
       "accessoryCategory": false
+    },
+    {
+      "id": "sokmoto-mini",
+      "name": "SOK MOTO Mini",
+      "displayName": "SOK MOTO Mini",
+      "brand": "SOK MOTO",
+      "cat": "Трицикли",
+      "type": "Трицикли",
+      "priceRaw": "55000",
+      "priceUah": 55000,
+      "stock": "Уточнюйте наявність",
+      "badge": "Новинка",
+      "img": "assets/new-products/sokmoto-mini.jpg",
+      "gallery": [
+        "assets/new-products/sokmoto-mini.jpg"
+      ],
+      "ar": 0.75,
+      "desc": "Компактний електричний трицикл із задньою вантажною платформою. Підійде для повсякденних господарських поїздок і перевезення речей. На фото - широка спинка, підлокітники, низький прохід до сидіння та відкритий кузов із бортами. Основні характеристики • Електричний привід • Три колеса • Переднє дискове гальмо • Вантажна платформа позаду сидіння. Параметри батареї, допустиме навантаження та комплектацію конкретного екземпляра уточнюйте у менеджера.",
+      "source": "https://sokmoto.com/sokmoto",
+      "cur": "UAH",
+      "cc": null,
+      "olx": "",
+      "identificationNote": "",
+      "accessoryCategory": false
     }
   ],
   "categories": []
