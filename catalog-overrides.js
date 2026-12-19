@@ -768,7 +768,7 @@ window.MM_ADMIN_CATALOG = {
       "brand": "FADA",
       "cat": "Електроскутери",
       "type": "Електроскутери",
-      "priceRaw": "Ціна за запитом",
+      "priceRaw": "36000",
       "priceUah": 36000,
       "stock": "Уточнюйте наявність",
       "badge": "Новинка",
