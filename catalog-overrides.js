@@ -859,6 +859,30 @@ window.MM_ADMIN_CATALOG = {
       "olx": "",
       "identificationNote": "",
       "accessoryCategory": false
+    },
+    {
+      "id": "sokmoto-e-lead",
+      "name": "SOK MOTO E-Lead",
+      "displayName": "SOK MOTO E-Lead",
+      "brand": "SOK MOTO",
+      "cat": "Електроскутери",
+      "type": "Електроскутери",
+      "priceRaw": "72500",
+      "priceUah": null,
+      "stock": "Уточнюйте наявність",
+      "badge": "Новинка",
+      "img": "assets/new-products/sokmoto-e-lead.jpg",
+      "gallery": [
+        "assets/new-products/sokmoto-e-lead.jpg"
+      ],
+      "ar": 0.75,
+      "desc": "Міський електроскутер SOK MOTO E-Lead із просторою підлогою та довгим сидінням. На фото - коричневий кузов, задній кофр, дзеркала й переднє дискове гальмо. Електрична тяга підходить для щоденних поїздок без перемикання механічних передач. Модель випускається з різними батареями; їхню ємність, потужність двигуна та запас ходу конкретного скутера уточнюйте перед покупкою.",
+      "source": "https://sokmoto.com/ebikes/sokmoto-e-lead-lifepo4",
+      "cur": "UAH",
+      "cc": null,
+      "olx": "",
+      "identificationNote": "",
+      "accessoryCategory": false
     }
   ],
   "categories": []
