@@ -165,9 +165,9 @@ function guidePage(slug) {
   const num = (p, re) => ((String(p.desc || '').replace(/\s+/g, ' ').match(re) || [])[1] || '').replace(',', '.');
   const l = {
     a: (s, t) => `<a href="/catalog/${s}">${t}</a>`, g: (s, t) => `<a href="/porady/${s}">${t}</a>`,
-    models: (f) => products.filter((p) => f(p) && money(p) && !sameAs.has(p.id)).sort((a, b) => a.priceUah - b.priceUah)
+    models: (f, any) => products.filter((p) => f(p) && money(p) && !sameAs.has(p.id)).sort((a, b) => a.priceUah - b.priceUah)
       .map((p) => ({ id: p.id, title: esc(nameOf(p).title), price: fmt(p), seat: num(p, /Висота по си?і?д(?:лу|інню)[^\d]{0,8}(\d{3})(?!\d)/i), dry: num(p, /(?:суха (?:вага|маса)|вага суха|\(суха\)|без палива|власна маса)[^\d]{0,14}(\d{3}(?:[.,]\d)?|[6-9]\d(?:[.,]\d)?)\s*кг/i) }))
-      .filter((x, i, all) => (x.seat || x.dry) && all.findIndex((y) => y.title.toUpperCase() === x.title.toUpperCase()) === i),
+      .filter((x, i, all) => (any || x.seat || x.dry) && all.findIndex((y) => y.title.toUpperCase() === x.title.toUpperCase()) === i),
   };
   const url = BASE + '/porady/' + slug, faq = g.faq(l);
   const extra = crumbs([['Головна', '/'], [g.nav, '/porady/' + slug]])
