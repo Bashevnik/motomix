@@ -1247,6 +1247,16 @@ window.MM_PRODUCTS.unshift(
 /* Зміни з адмін-панелі лежать в окремому файлі catalog-overrides.js.
    Базовий каталог лишається безпечним стартовим станом, а застосовані правки
    потрапляють на сайт після автоматичного Vercel-деплою. */
+/* Курс НБУ, ₴ за 1 $ (23.12.2026). Гривневу суму для кошика, фільтра й сортування
+   завжди рахуємо з доларової ціни, тож оновлювати треба лише це число. */
+window.MM_USD_RATE = 45.1318;
+window.MM_NORMALIZE_PRICES = function normalizePrices(list) {
+  (list || []).forEach((p) => {
+    if (!p || !/\$|usd/i.test(p.priceRaw || '')) return;
+    const usd = Number(((p.priceRaw.split('/')[0].match(/\d[\d\s]*/) || [''])[0]).replace(/\s/g, ''));
+    if (usd > 0) p.priceUah = Math.round(usd * window.MM_USD_RATE);
+  });
+};
 window.MM_APPLY_ADMIN_CATALOG = function applyAdminCatalog(state) {
   const catalog = state || window.MM_ADMIN_CATALOG;
   if (!catalog || typeof catalog !== 'object') return;
@@ -1260,6 +1270,7 @@ window.MM_APPLY_ADMIN_CATALOG = function applyAdminCatalog(state) {
     });
   };
   merge(window.MM_PRODUCTS, catalog.products);
+  window.MM_NORMALIZE_PRICES(window.MM_PRODUCTS);
   (catalog.categories || []).forEach((entry) => {
     if (!entry || !entry.slug) return;
     const at = window.MM_CATEGORIES.findIndex((item) => item.slug === entry.slug);
