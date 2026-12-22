@@ -4,11 +4,15 @@
   "rewrites": [
     {
       "source": "/catalog/:slug",
-      "destination": "/catalog"
+      "destination": "/api/page?kind=catalog&slug=:slug"
     },
     {
       "source": "/product/:id",
-      "destination": "/product"
+      "destination": "/api/page?kind=product&id=:id"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/page?kind=sitemap"
     }
   ],
   "headers": [
@@ -57,5 +61,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/page.js": {
+      "includeFiles": "{product.html,catalog.html,data.js,catalog-overrides.js,app.js}"
+    }
+  }
 }
