@@ -66,5 +66,21 @@
     "api/page.js": {
       "includeFiles": "{product.html,catalog.html,data.js,catalog-overrides.js,app.js}"
     }
+  },
+  "images": {
+    "sizes": [
+      256,
+      640,
+      1080
+    ],
+    "qualities": [
+      85
+    ],
+    "minimumCacheTTL": 2592000,
+    "localPatterns": [
+      {
+        "pathname": "/assets/**"
+      }
+    ]
   }
 }

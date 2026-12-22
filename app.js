@@ -71,7 +71,12 @@ const el = (h) => { const t = document.createElement('template'); t.innerHTML = 
    тут важить менше за те, як техніка виглядає на фото. */
 const abs = (p) => (!p || /^(https?:|\/|data:)/.test(p)) ? p : '/' + p;
 const pic = (src0, attrs) => `<img src="${abs(src0)}" ${attrs || ''}>`;
-const picCard = (src0, attrs) => `<img src="${abs(src0)}" ${attrs || ''}>`;
+/* Картки й мініатюри: зменшені копії від Vercel (JPEG, якість 85) замість оригіналів на 1–3 МБ.
+   Галерея товару, як і раніше, показує оригінал. Якщо сервіс недоступний — беремо оригінал. */
+const thumb = (p, w) => '/_vercel/image?url=' + encodeURIComponent(abs(p)) + '&w=' + w + '&q=85';
+const picCard = (src0, attrs, sizes) => /\.(jpe?g|png|webp)$/i.test(src0 || '') && !/^https?:/.test(src0)
+  ? `<img sizes="${sizes || '(max-width:640px) 60vw, 450px'}" srcset="${[256, 640, 1080].map((w) => thumb(src0, w) + ' ' + w + 'w').join(', ')}" src="${thumb(src0, 640)}" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='${abs(src0)}'" ${attrs || ''}>`
+  : pic(src0, attrs);
 const webpOf = (s) => abs(s);
 
 const ico = (id) => `<svg class="icon"><use href="#${id}"></use></svg>`;
