@@ -78,6 +78,8 @@ const picCard = (src0, attrs, sizes) => /\.(jpe?g|png|webp)$/i.test(src0 || '') 
   ? `<img sizes="${sizes || '(max-width:640px) 60vw, 450px'}" srcset="${[256, 640, 1080].map((w) => thumb(src0, w) + ' ' + w + 'w').join(', ')}" src="${thumb(src0, 640)}" onerror="this.onerror=null;this.removeAttribute('srcset');this.src='${abs(src0)}'" ${attrs || ''}>`
   : pic(src0, attrs);
 const webpOf = (s) => abs(s);
+// Фото в шапці сторінки затемнене, тому зменшеної копії достатньо; без сервісу Vercel — оригінал.
+const setHero = (img, src0) => { img.onerror = () => { img.onerror = null; img.src = abs(src0); }; img.src = /^https?:/.test(src0) ? src0 : thumb(src0, 1080); };
 
 const ico = (id) => `<svg class="icon"><use href="#${id}"></use></svg>`;
 const priceText = (p) => p.priceRaw || "Ціна за запитом";
@@ -550,7 +552,7 @@ function renderCatalog() {
       if (desc) desc.textContent = page.d || "";
       if (tail) tail.innerHTML = `<em>›</em><span>${page.h1}</span>`;
       if (link) link.setAttribute("href", "/catalog");
-      if (img && page.img) img.src = webpOf(page.img);
+      if (img && page.img) setHero(img, page.img);
       document.title = page.title;
       return;
     }
@@ -565,7 +567,7 @@ function renderCatalog() {
       if (desc) desc.textContent = meta ? meta.d : "";
       if (tail) tail.innerHTML = `<em>›</em><span>${c}</span>`;
       if (link) link.setAttribute("href", "/catalog");
-      if (img && meta && meta.img) img.src = webpOf(meta.img);
+      if (img && meta && meta.img) setHero(img, meta.img);
       document.title = `${c} — купити у Білій Церкві | MOTOMIX`;
     }
   };
