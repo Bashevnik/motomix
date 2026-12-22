@@ -2047,3 +2047,12 @@ picture{display:contents}
 .cattext__nav a{padding:12px 18px;background:var(--surface);border:1px solid var(--line);color:var(--ink-2);font-size:.95rem;transition:.25s var(--ease)}
 .cattext__nav a:hover{border-color:var(--red);color:var(--red)}
 @media (max-width:900px){.cattext__in{grid-template-columns:1fr}}
+.cattext .prose h2{line-height:1.22}
+.phero__in--guide h1{max-width:20ch;font-size:clamp(1.9rem,4.4vw,3.6rem)}
+.gtable{overflow-x:auto;margin:6px 0 20px;background:var(--surface);border:1px solid var(--line)}
+.gtable table{width:100%;border-collapse:collapse;font-size:.97rem}
+.gtable th,.gtable td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line);color:var(--ink-2);line-height:1.35}
+.gtable th{font-weight:600;color:var(--ink);font-size:.86rem;white-space:nowrap}
+.gtable tr:last-child td{border-bottom:0}
+.gtable td b{white-space:nowrap}
+@media (max-width:520px){.gtable th,.gtable td{padding:11px 9px;font-size:.88rem}}

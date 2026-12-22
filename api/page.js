@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { categories: TEXTS, collections: SETS, LAW } = require('./_content.js');
+const { categories: TEXTS, collections: SETS, guides: GUIDES, LAW } = require('./_content.js');
 
 const ROOT = path.join(__dirname, '..');
 const BASE = (process.env.SITE_URL || 'https://motomix.vercel.app').replace(/\/$/, '');
@@ -108,7 +108,8 @@ function setLinks(current) {
   const { products, categories } = load();
   const cats = categories.filter((c) => TEXTS[c.slug] && products.some((p) => p.type === c.name)).map((c) => [c.slug, c.name]);
   return [...cats, ...Object.entries(SETS).map(([slug, s]) => [slug, s.h1])].filter(([slug]) => slug !== current)
-    .map(([slug, t]) => `<a href="/catalog/${slug}">${esc(t)}</a>`).join('\n        ');
+    .map(([slug, t]) => `<a href="/catalog/${slug}">${esc(t)}</a>`)
+    .concat(Object.entries(GUIDES).filter(([slug]) => slug !== current).map(([slug, g]) => `<a href="/porady/${slug}">${esc(g.nav)}</a>`)).join('\n        ');
 }
 function textBlock(slug, list) {
   const t = TEXTS[slug] || SETS[slug];
@@ -140,7 +141,7 @@ function catalogPage(slug) {
   const text = textBlock(slug, list), from = text.l && text.l.min ? text.l.min : '';
   const url = BASE + '/catalog/' + c.slug;
   const name = (TEXTS[slug] || {}).name || c.name;
-  const title = from ? `${name} — купити, ціни від ${from} | MOTOMIX` : `${c.name} — купити у Білій Церкві | MOTOMIX`;
+  const title = from ? `${name} — купити, ціни від ${from} | MOTOMIX` : `${name}: вибір і ціни за запитом | MOTOMIX`;
   const desc = cut(`${name} у MOTOMIX, Біла Церква${list.length ? `: ${list.length} у каталозі${from ? `, від ${from}` : ''}` : ''}. ${c.d || ''} Доставка по Україні.`, 165);
   let extra = crumbs([['Головна', '/'], ['Каталог', '/catalog'], [c.name, '/catalog/' + c.slug]]);
   if (list.length) extra += ld({ '@type': 'ItemList', name: c.name, numberOfItems: list.length, itemListElement: list.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: BASE + '/product/' + p.id, name: nameOf(p).title })) });
@@ -156,11 +157,54 @@ function catalogPage(slug) {
     .replace(/<!-- cat:text -->[\s\S]*?<!-- \/cat:text -->/, () => text.html);
 }
 
+// Поради: шаблон — delivery.html, вміст між шапкою сторінки й блоком заявки замінюється.
+function guidePage(slug) {
+  const g = Object.prototype.hasOwnProperty.call(GUIDES, slug) ? GUIDES[slug] : null;
+  if (!g) return null;
+  const { products, nameOf, sameAs } = load();
+  const num = (p, re) => ((String(p.desc || '').replace(/\s+/g, ' ').match(re) || [])[1] || '').replace(',', '.');
+  const l = {
+    a: (s, t) => `<a href="/catalog/${s}">${t}</a>`, g: (s, t) => `<a href="/porady/${s}">${t}</a>`,
+    models: (f) => products.filter((p) => f(p) && money(p) && !sameAs.has(p.id)).sort((a, b) => a.priceUah - b.priceUah)
+      .map((p) => ({ id: p.id, title: esc(nameOf(p).title), price: fmt(p), seat: num(p, /Висота по си?і?д(?:лу|інню)[^\d]{0,8}(\d{3})(?!\d)/i), dry: num(p, /(?:суха (?:вага|маса)|вага суха|\(суха\)|без палива|власна маса)[^\d]{0,14}(\d{3}(?:[.,]\d)?|[6-9]\d(?:[.,]\d)?)\s*кг/i) }))
+      .filter((x, i, all) => (x.seat || x.dry) && all.findIndex((y) => y.title.toUpperCase() === x.title.toUpperCase()) === i),
+  };
+  const url = BASE + '/porady/' + slug, faq = g.faq(l);
+  const extra = crumbs([['Головна', '/'], [g.nav, '/porady/' + slug]])
+    + ld({ '@type': 'Article', headline: g.h1, description: g.desc, inLanguage: 'uk', datePublished: g.date, dateModified: g.date, mainEntityOfPage: url, image: absUrl('assets/hero/enduro-action.jpg'), author: { '@id': BASE + '/#store' }, publisher: { '@type': 'Organization', '@id': BASE + '/#store', name: 'MOTOMIX', url: BASE + '/', logo: absUrl('assets/logo.png') } })
+    + ld({ '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: strip(a) } })) });
+  const main = `<section class="phero">
+        <div class="phero__media"><img src="/assets/hero/enduro-action.jpg" srcset="/assets/hero/enduro-action-1100.jpg 1100w, /assets/hero/enduro-action.jpg 1880w" sizes="100vw" alt="" fetchpriority="high"></div>
+        <div class="wrap phero__in phero__in--guide">
+            <div class="crumbs"><a href="/">Головна</a><em>›</em><span>${esc(g.nav)}</span></div>
+            <h1>${esc(g.h1)}</h1>
+            <p>${esc(g.lead)}</p>
+        </div>
+    </section>
+    <section class="section cattext">
+      <div class="wrap cattext__in">
+        <article class="prose">${g.html(l)}</article>
+        <div class="cattext__faq"><h2>Часті питання</h2>${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${a}</p></details>`).join('')}
+        <p class="cattext__src">${g.src}</p></div>
+      </div>
+      <div class="wrap"><nav class="cattext__nav" aria-label="Розділи та підбірки"><h2>Розділи та підбірки</h2><div>
+        ${setLinks(slug)}
+      </div></nav></div>
+    </section>
+
+    `;
+  const html = fill(read('delivery.html'), { title: g.title, desc: g.desc, url, image: absUrl('assets/hero/enduro-action.jpg'), extra });
+  const a = html.indexOf('<section class="phero">'), b = html.indexOf('<section class="cta">');
+  return (html.slice(0, a) + main + html.slice(b))
+    .replace(/<h2 class="cta__title">[\s\S]*?<\/h2>\s*<p>[\s\S]*?<\/p>/, '<h2 class="cta__title">Допоможемо<br>вибрати модель</h2>\n                <p>Залиш заявку: підберемо техніку під зріст, досвід і бюджет.</p>')
+    .replace('data-order="Питання по доставці"', 'data-order="Підбір техніки"');
+}
+
 function sitemap() {
   const { products, categories, sameAs } = load();
   const used = new Set(products.map((p) => p.type));
   const urls = ['/', '/catalog', '/about', '/delivery', '/contacts',
-    ...categories.filter((c) => used.has(c.name)).map((c) => '/catalog/' + c.slug), ...Object.keys(SETS).map((s) => '/catalog/' + s), ...products.filter((p) => !sameAs.has(p.id)).map((p) => '/product/' + p.id)];
+    ...categories.filter((c) => used.has(c.name)).map((c) => '/catalog/' + c.slug), ...Object.keys(SETS).map((s) => '/catalog/' + s), ...Object.keys(GUIDES).map((s) => '/porady/' + s), ...products.filter((p) => !sameAs.has(p.id)).map((p) => '/product/' + p.id)];
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => `  <url><loc>${esc(BASE + u)}</loc></url>`).join('\n') + '\n</urlset>\n';
 }
 
@@ -173,7 +217,8 @@ module.exports = (req, res) => {
       return res.status(200).send(sitemap());
     }
     const isProduct = one(q.kind) === 'product';
-    const html = isProduct ? productPage(one(q.id)) : catalogPage(one(q.slug));
+    const isGuide = one(q.kind) === 'guide';
+    const html = isProduct ? productPage(one(q.id)) : isGuide ? guidePage(one(q.slug)) : catalogPage(one(q.slug));
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     if (!html) {
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60');

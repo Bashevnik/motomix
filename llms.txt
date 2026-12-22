@@ -21,6 +21,8 @@
 - [Мотоцикли GEON](https://motomix.vercel.app/catalog/geon)
 - [Мотоцикли та квадроцикли KAYO](https://motomix.vercel.app/catalog/kayo)
 - [Електроскутери та трицикли FADA](https://motomix.vercel.app/catalog/fada)
+- [Яка категорія прав потрібна](https://motomix.vercel.app/porady/kategoriya-prav-na-mototsykl)
+- [Ендуро для новачка](https://motomix.vercel.app/porady/enduro-dlya-novachka)
 
 ## Інформація
 

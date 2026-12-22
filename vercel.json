@@ -11,6 +11,10 @@
       "destination": "/api/page?kind=product&id=:id"
     },
     {
+      "source": "/porady/:slug",
+      "destination": "/api/page?kind=guide&slug=:slug"
+    },
+    {
       "source": "/sitemap.xml",
       "destination": "/api/page?kind=sitemap"
     }
@@ -64,7 +68,7 @@
   ],
   "functions": {
     "api/page.js": {
-      "includeFiles": "{product.html,catalog.html,data.js,catalog-overrides.js,app.js}"
+      "includeFiles": "{product.html,catalog.html,delivery.html,data.js,catalog-overrides.js,app.js}"
     }
   },
   "images": {
