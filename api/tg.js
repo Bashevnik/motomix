@@ -28,7 +28,7 @@ function ordersKb(cfg, page) {
   const rows = slice.map((o, k) => {
     const i = pg * PER_PAGE + k;
     const mark = o.done ? '✅' : '🟡';
-    return [{ text: `${mark} ${o.n || 'Без імені'} · ${money(o.s)}`, callback_data: 'ord:' + i }];
+    return [{ text: `${mark} ${o.n || 'Без імені'} · ${(typeof o.s === 'string' ? o.s : money(o.s))}`, callback_data: 'ord:' + i }];
   });
   if (pages > 1) rows.push([
     { text: '◀', callback_data: 'opg:' + (pg - 1 + pages) % pages },
@@ -48,7 +48,7 @@ function orderCard(o, i) {
     (o.np ? `🚚 ${o.np}\n` : '') +
     '────────────────────\n' +
     `🏍 ${o.it || '—'}\n` +
-    `💰 <b>${money(o.s)}</b>\n` +
+    `💰 <b>${(typeof o.s === 'string' ? o.s : money(o.s))}</b>\n` +
     (o.c ? `💬 ${o.c}\n` : '') +
     (o.done ? '\n✅ Опрацьовано' : '\n🟡 В роботі');
 }

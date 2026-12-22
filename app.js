@@ -912,6 +912,19 @@ const cartList = () => cartRead()
   .filter(i => i.p);                                  // товар зник з каталогу — тихо прибираємо
 const cartTotal = () => cartList().reduce((s, i) => s + (i.p.priceUah || 0) * i.q, 0);
 const uah = (n) => n.toLocaleString('uk-UA').replace(/,/g, ' ') + ' ₴';
+/* Доларові ціни лишаються доларовими: суми рахуємо у валюті товару, без перерахунку.
+   priceUah потрібен лише для фільтра й сортування. */
+const isUsd = (p) => /\$|usd/i.test(p.priceRaw || '');
+const unitPrice = (p) => isUsd(p)
+  ? Number(((p.priceRaw.split('/')[0].match(/\d[\d\s]*/) || [''])[0]).replace(/\s/g, '')) || 0
+  : (p.priceUah || 0);
+const usdTxt = (n) => n.toLocaleString('uk-UA').replace(/,/g, ' ') + ' $';
+const lineSum = (i) => { const n = unitPrice(i.p) * i.q; return n ? (isUsd(i.p) ? usdTxt(n) : uah(n)) : '—'; };
+const cartTotalText = () => {
+  const l = cartList(), of = (u) => l.filter(i => isUsd(i.p) === u).reduce((s, i) => s + unitPrice(i.p) * i.q, 0);
+  const d = of(true), h = of(false);
+  return [d ? usdTxt(d) : '', h ? uah(h) : ''].filter(Boolean).join(' + ') || uah(0);
+};
 
 function cartAdd(id, q = 1) {
   const items = cartRead();
@@ -973,12 +986,12 @@ function cartPaintBody() {
           <button type="button" class="ci__del" aria-label="Прибрати"><svg class="icon"><use href="#ic-trash"></use></svg></button>
         </div>
       </div>
-      <div class="ci__sum">${i.p.priceUah ? uah(i.p.priceUah * i.q) : "—"}</div>
+      <div class="ci__sum">${lineSum(i)}</div>
     </article>`;
   }).join('');
 
   if (foot) foot.hidden = false;
-  const t = uah(cartTotal());
+  const t = cartTotalText();
   const t1 = document.getElementById('cartTotal'), t2 = document.getElementById('cartTotal2');
   if (t1) t1.textContent = t;
   if (t2) t2.textContent = t;
@@ -1182,7 +1195,7 @@ function initCart() {
     if (!list.length) { cartStep('list'); return; }
 
     const fd = new FormData(form);
-    const sum = cartTotal();
+    const sum = cartTotal(), sumText = cartTotalText();
     const payload = {
       kind: 'order',
       subject: 'Замовлення з кошика',
@@ -1205,7 +1218,7 @@ function initCart() {
       if (!r.ok) throw new Error('bad status');
       const sub = document.getElementById('cartDoneSub');
       const word = list.length === 1 ? 'позицію' : 'позиції';
-      if (sub) sub.textContent = 'Замовлення на ' + list.length + ' ' + word + ' на суму ' + uah(sum) +
+      if (sub) sub.textContent = 'Замовлення на ' + list.length + ' ' + word + ' на суму ' + sumText +
         ' прийнято. Менеджер передзвонить на ' + fd.get('phone') + ' і підтвердить наявність та доставку.';
       cartClear(); form.reset();
       cartStep('done');
@@ -1293,12 +1306,12 @@ function renderCheckout() {
             <button type="button" class="ci__del" aria-label="Прибрати">${ico('ic-trash')}</button>
           </div>
         </div>
-        <div class="coi__sum">${i.p.priceUah ? uah(i.p.priceUah * i.q) : '—'}</div>
+        <div class="coi__sum">${lineSum(i)}</div>
       </article>`;
     }).join('');
     // рядки керуються тим самим кодом, що й у панелі кошика
     itemsBox.querySelectorAll('.coi').forEach((row, k) => { row.classList.add('ci'); row.dataset.id = list[k].p.id; });
-    totalEl.textContent = uah(cartTotal());
+    totalEl.textContent = cartTotalText();
   };
 
   draw();
@@ -1334,7 +1347,7 @@ function renderCheckout() {
       return;
     }
 
-    const sum = cartTotal();
+    const sum = cartTotal(), sumText = cartTotalText();
     const delivery = window.__deliveryValue ? window.__deliveryValue() : '';
     const payload = {
       kind: 'order', subject: 'Замовлення з сайту',
@@ -1351,7 +1364,7 @@ function renderCheckout() {
       });
       if (!r.ok) throw new Error('bad status');
       try {
-        sessionStorage.setItem('mm:last', JSON.stringify({ phone, delivery, sum }));
+        sessionStorage.setItem('mm:last', JSON.stringify({ phone, delivery, sum: sumText }));
       } catch {}
       cartClear();
       location.href = '/thanks';
@@ -1372,7 +1385,7 @@ function renderThanks() {
   const set = (id, v) => { const n = document.getElementById(id); if (n) n.textContent = v || '—'; };
   set('thxPhone', d.phone);
   set('thxDlv', d.delivery || 'узгодимо по телефону');
-  set('thxSum', d.sum ? uah(d.sum) : '—');
+  set('thxSum', d.sum ? (typeof d.sum === 'number' ? uah(d.sum) : d.sum) : '—');
   const sub = document.getElementById('thxSub');
   if (sub && d.phone) sub.textContent = 'Менеджер зателефонує на ' + d.phone + ' — підтвердить наявність, суму та доставку.';
 }

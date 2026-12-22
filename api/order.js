@@ -42,10 +42,17 @@ module.exports = async (req, res) => {
     sum: Number(it && it.sum) || 0,
     id: clean(it && it.id, 120),
   })).filter((it) => it.name);
+  // Доларові позиції рахуємо в доларах — з ціни, яку бачив покупець.
+  items.forEach((it) => {
+    it.usd = /\$|usd/i.test(it.price);
+    if (it.usd) it.sum = (Number(((it.price.split('/')[0].match(/\d[\d\s]*/) || [''])[0]).replace(/\s/g, '')) || 0) * it.qty;
+  });
+  const cash = (n, usd) => usd ? Number(n || 0).toLocaleString('uk-UA').replace(/,/g, ' ') + ' $' : money(n);
 
   const isOrder = items.length > 0;
   // Сумму пересчитываем на сервере — клиентскому total не доверяем.
-  const total = items.reduce((s, it) => s + it.sum, 0);
+  const sumOf = (usd) => items.filter((it) => it.usd === usd).reduce((s, it) => s + it.sum, 0);
+  const total = [sumOf(true) ? cash(sumOf(true), true) : '', sumOf(false) ? cash(sumOf(false), false) : ''].filter(Boolean).join(' + ') || money(0);
   const totalQty = items.reduce((s, it) => s + it.qty, 0);
 
   const when = new Intl.DateTimeFormat('uk-UA', {
@@ -66,7 +73,7 @@ module.exports = async (req, res) => {
 
     const lines = items.map((it, i) =>
       `${i + 1}. ${it.name}\n` +
-      `   ${it.price || '—'} × ${it.qty} шт` + (it.sum ? `  =  ${money(it.sum)}` : '') +
+      `   ${it.price || '—'} × ${it.qty} шт` + (it.sum ? `  =  ${cash(it.sum, it.usd)}` : '') +
       (it.id ? `\n   ${site}/product.html?id=${it.id}` : '')
     ).join('\n\n');
 
@@ -77,7 +84,7 @@ module.exports = async (req, res) => {
       `────────────────────\n` +
       `🏍 ЗАМОВЛЕНО (${items.length} поз., ${totalQty} шт)\n\n${lines}\n` +
       `────────────────────\n` +
-      `💰 РАЗОМ: ${money(total)}\n` +
+      `💰 РАЗОМ: ${total}\n` +
       `🕒 ${when} (Київ)`;
   } else {
     text =
