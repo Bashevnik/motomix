@@ -2021,3 +2021,8 @@ picture{display:contents}
 .accessory-link span:not(.accessory-link__eyebrow){font-size:.82rem;color:rgba(255,255,255,.72);margin-top:8px;position:relative;z-index:1}
 .accessory-link i{font-style:normal;font-size:1.5rem;margin-top:10px;position:relative;z-index:1}
 @media(max-width:760px){.accessory-hub__links{grid-template-columns:1fr}.accessory-link{min-height:132px}.accessory-link b{font-size:1.45rem}}
+
+/* Довга стрічка мініатюр не має розпирати сітку товару (ціна й кнопка виїжджали за екран) */
+.pdp>*{min-width:0}
+.gallery__thumbs{justify-content:safe center}
+@media (max-width:900px){.gallery__thumbs{justify-content:flex-start}}
