@@ -1,0 +1,29 @@
+# MOTOMIX
+
+> Магазин нової мототехніки у Білій Церкві: мотоцикли, пітбайки, квадроцикли, електроскутери й трицикли. Огляд наживо, документи для реєстрації, доставка по Україні.
+
+Адреса: Біла Церква, вул. Сухоярська. Телефон: +38 093 870 11 07. Щодня 9:00–20:00.
+
+## Каталог
+
+- [Увесь каталог](https://motomix.vercel.app/catalog)
+- [Ендуро](https://motomix.vercel.app/catalog/enduro)
+- [Мотарди](https://motomix.vercel.app/catalog/motard)
+- [Дорожні](https://motomix.vercel.app/catalog/road)
+- [Спортбайки](https://motomix.vercel.app/catalog/sport)
+- [Пітбайки](https://motomix.vercel.app/catalog/pitbike)
+- [Квадроцикли](https://motomix.vercel.app/catalog/quad)
+- [Електроскутери](https://motomix.vercel.app/catalog/escooter)
+- [Трицикли](https://motomix.vercel.app/catalog/tricycle)
+- [Мотоцикли 250 кубів](https://motomix.vercel.app/catalog/250-kubiv)
+- [Мотоцикли KOVI](https://motomix.vercel.app/catalog/kovi)
+- [Мотоцикли LIFAN](https://motomix.vercel.app/catalog/lifan)
+- [Мотоцикли GEON](https://motomix.vercel.app/catalog/geon)
+- [Мотоцикли та квадроцикли KAYO](https://motomix.vercel.app/catalog/kayo)
+- [Електроскутери та трицикли FADA](https://motomix.vercel.app/catalog/fada)
+
+## Інформація
+
+- [Доставка та оплата](https://motomix.vercel.app/delivery)
+- [Про магазин](https://motomix.vercel.app/about)
+- [Контакти](https://motomix.vercel.app/contacts)

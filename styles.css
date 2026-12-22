@@ -2026,3 +2026,24 @@ picture{display:contents}
 .pdp>*{min-width:0}
 .gallery__thumbs{justify-content:safe center}
 @media (max-width:900px){.gallery__thumbs{justify-content:flex-start}}
+
+/* --- тексти розділів каталогу: поради, питання, посилання на підбірки --- */
+.cattext__in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,5vw,84px);align-items:start}
+.cattext .prose a,.cattext__faq a{color:var(--red);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.cattext .prose b{color:var(--ink);font-weight:600}
+.cattext__faq h2,.cattext__nav h2{font-family:var(--disp);font-weight:600;text-transform:uppercase;color:var(--ink);font-size:clamp(1.3rem,2vw,1.75rem);line-height:1.12;margin-bottom:16px}
+.cattext__faq details{border-bottom:1px solid var(--line)}
+.cattext__faq details:first-of-type{border-top:1px solid var(--line)}
+.cattext__faq summary{position:relative;cursor:pointer;list-style:none;padding:17px 40px 17px 0;color:var(--ink);font-weight:500;line-height:1.4}
+.cattext__faq summary::-webkit-details-marker{display:none}
+.cattext__faq summary::before,.cattext__faq summary::after{content:"";position:absolute;right:8px;top:50%;width:15px;height:2px;background:var(--red);transition:transform .3s var(--ease)}
+.cattext__faq summary::after{transform:rotate(90deg)}
+.cattext__faq details[open] summary::after{transform:rotate(0)}
+.cattext__faq details p{color:var(--ash);font-weight:300;padding:0 32px 18px 0;line-height:1.6}
+.cattext__src{margin-top:16px;color:var(--ash);font-size:.84rem}
+.cattext__nav{margin-top:clamp(36px,4.5vw,64px)}
+.cattext__in + .cattext__nav{margin-top:0}
+.cattext__nav div{display:flex;flex-wrap:wrap;gap:10px}
+.cattext__nav a{padding:12px 18px;background:var(--surface);border:1px solid var(--line);color:var(--ink-2);font-size:.95rem;transition:.25s var(--ease)}
+.cattext__nav a:hover{border-color:var(--red);color:var(--red)}
+@media (max-width:900px){.cattext__in{grid-template-columns:1fr}}

@@ -935,7 +935,7 @@ window.MM_PRODUCTS = [
    "ar": 0.75
   },
   {
-   "id": "novyy-geon-x-road-300-2026",
+   "id": "geon-x-road-300-2026-2300",
    "name": "Новий Geon X-Road 300 2026",
    "brand": "GEON",
    "cat": "Мотоцикли",
@@ -1257,6 +1257,26 @@ window.MM_NORMALIZE_PRICES = function normalizePrices(list) {
     if (usd > 0) p.priceUah = Math.round(usd * window.MM_USD_RATE);
   });
 };
+/* Один бренд — один запис («Kovi» і «KOVI» двоїлися у фільтрі). Якщо назва починається
+   з відомого бренду, віримо назві. Обʼєм двигуна беремо з назви, коли поле порожнє. */
+window.MM_NORMALIZE_BRANDS = function (list) {
+  const flat = (s) => String(s || '').toUpperCase().replace(/^SOKMOTO/, 'SOK MOTO').trim();
+  const known = window.MM_BRANDS.filter((b) => b !== 'MOTOMIX');
+  const electric = /скутер|трицикл|пітбайк|аксесуар|шолом|мото(перч|чер|бот)/i;
+  (list || []).forEach((p) => {
+    if (!p) return;
+    const name = flat(p.name);
+    const own = known.find((b) => name.startsWith(b + ' '));
+    if (own || p.brand) p.brand = own || flat(p.brand);
+    // «71300» без валюти в адмінці — це гривні
+    if (/^\d{4,}$/.test(String(p.priceRaw || "").trim())) p.priceRaw = String(p.priceRaw).trim().replace(/\B(?=(\d{3})+$)/g, " ") + " ₴";
+    if (!p.cc && !electric.test(p.type || p.cat || '')) {
+      const m = name.match(/(?:^|\s)(110|125|150|200|220|250|300|400|450)(?=CC|\s|$)/);
+      if (m) p.cc = Number(m[1]);
+    }
+  });
+};
+
 window.MM_APPLY_ADMIN_CATALOG = function applyAdminCatalog(state) {
   const catalog = state || window.MM_ADMIN_CATALOG;
   if (!catalog || typeof catalog !== 'object') return;
@@ -1271,6 +1291,7 @@ window.MM_APPLY_ADMIN_CATALOG = function applyAdminCatalog(state) {
   };
   merge(window.MM_PRODUCTS, catalog.products);
   window.MM_NORMALIZE_PRICES(window.MM_PRODUCTS);
+  window.MM_NORMALIZE_BRANDS(window.MM_PRODUCTS);
   (catalog.categories || []).forEach((entry) => {
     if (!entry || !entry.slug) return;
     const at = window.MM_CATEGORIES.findIndex((item) => item.slug === entry.slug);

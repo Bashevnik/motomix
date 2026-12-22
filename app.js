@@ -104,7 +104,7 @@ const nmCap = (t) => t.includes("-")
 
 const _nmCache = new Map();
 function nameOf(p) {
-  if (p.displayName) return { title: p.displayName, meta: p.cc ? p.cc + " см³" : (p.type || "") };
+  if (p.displayName) return { title: p.displayName.replace(/[!‼❗️]+/g, "").replace(/\s+нов(ий|а)\s*$/i, "").replace(/\s+/g, " ").trim(), meta: p.cc ? p.cc + " см³" : (p.type || "") };
   if (_nmCache.has(p.id)) return _nmCache.get(p.id);
   let s = (p.name || "")
     .replace(/[‍⁠️]/g, "")
@@ -513,7 +513,14 @@ function renderCatalog() {
   // ?cat= (група верхнього рівня) теж працює — лишаємо старі посилання робочими
   const grp = qs("cat");
   if (qs("cc") && groups.cc.values.map(String).includes(qs("cc"))) state.cc = Number(qs("cc"));
-  if (groups.brand.values.includes(qs("brand"))) state.brand = qs("brand");
+  const wantBrand = (qs("brand") || "").toUpperCase().replace(/^SOKMOTO/, "SOK MOTO");
+  if (groups.brand.values.includes(wantBrand)) state.brand = wantBrand;
+  // підбірка з власною адресою (/catalog/kovi, /catalog/250-kubiv): фільтр і заголовок задає сервер
+  const page = window.MM_PAGE || null;
+  if (page && page.brand && groups.brand.values.includes(page.brand)) state.brand = page.brand;
+  if (page && page.cc) state.cc = page.cc;
+  const start = JSON.stringify([state.type, state.brand, state.cc]);
+  const onStart = () => page && JSON.stringify([state.type, state.brand, state.cc]) === start;
 
   const inPrice = (p, st) => {
     if (!(st.priceMin > 0) && !isFinite(st.priceMax)) return true;
@@ -522,7 +529,9 @@ function renderCatalog() {
   };
   const fits = (p, st) => (st.type === ALL || p.type === st.type) && (st.brand === ALL || p.brand === st.brand)
     && (st.cc === ALL || p.cc === st.cc) && inPrice(p, st)
-    && (!grp || p.cat === grp);
+    && (!grp || p.cat === grp)
+    && (!(page && page.moto && onStart()) || isMoto(p));
+  const isMoto = (p) => (CATEGORIES.find((c) => c.name === p.type) || {}).group === "Мотоцикли";
   const match = (p) => fits(p, state)
     && (!q || (p.name + " " + p.brand + " " + p.type + " " + p.cat).toLowerCase().includes(q));
   const countFor = (g, v) => PRODUCTS.filter(p => fits(p, { ...state, [g]: v })).length;
@@ -536,12 +545,21 @@ function renderCatalog() {
     const comingSoon = c === "KOVE";
     document.querySelector(".phero")?.classList.toggle("phero--coming", comingSoon);
     if (img) img.hidden = comingSoon;
+    if (onStart() && page.h1) {
+      if (h1) h1.innerHTML = (meta && meta.icon ? `<svg class="h1ico"><use href="#${meta.icon}"></use></svg>` : "") + page.h1;
+      if (desc) desc.textContent = page.d || "";
+      if (tail) tail.innerHTML = `<em>›</em><span>${page.h1}</span>`;
+      if (link) link.setAttribute("href", "/catalog");
+      if (img && page.img) img.src = webpOf(page.img);
+      document.title = page.title;
+      return;
+    }
     if (c === ALL) {
       if (h1) h1.textContent = "Каталог мототехніки";
       if (desc) desc.textContent = "Мотоцикли, скутери, квадроцикли та трицикли - обери тип техніки або скористайся фільтром.";
       if (tail) tail.innerHTML = "";
       if (link) link.removeAttribute("href");
-      document.title = "Каталог мототехніки — MOTOMIX";
+      document.title = "Каталог мототехніки: мотоцикли, квадроцикли, скутери | MOTOMIX";
     } else {
       if (h1) h1.innerHTML = (meta && meta.icon ? `<svg class="h1ico"><use href="#${meta.icon}"></use></svg>` : "") + c;
       if (desc) desc.textContent = meta ? meta.d : "";
@@ -659,7 +677,7 @@ function renderProduct() {
   const root = document.getElementById('pdp'); if (!root) return;
   const p = PRODUCTS.find(x => x.id === qs('id')) || PRODUCTS[0];
   const n = nameOf(p);
-  document.title = n.title + ' — купити у Білій Церкві | MOTOMIX';
+  document.title = p.priceUah && p.priceRaw ? `${n.title} — ціна ${p.priceRaw}, купити | MOTOMIX` : `${n.title} — купити у Білій Церкві | MOTOMIX`;
   const gal = (p.gallery && p.gallery.length) ? p.gallery : [p.img];
   const needMore = (p.desc || "").length > 320;
 

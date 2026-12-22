@@ -25,3 +25,44 @@ for (const [name, p] of Object.entries(pages)) await put(name, (h) => {
 // Порожній шаблон товару без адреси індексувати не треба; /product/:id віддає api/page.js
 await put('product', () => '    <meta name="robots" content="noindex">');
 await writeFile(new URL('robots.txt', root), `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${BASE}/sitemap.xml\n`);
+// Посилання на розділи й підбірки внизу головної та каталогу (список — з api/_content.js і бази)
+const { createRequire } = await import('node:module');
+const { setLinks } = createRequire(import.meta.url)('../api/page.js');
+const nav = `<div class="wrap"><nav class="cattext__nav" aria-label="Розділи та підбірки"><h2>Розділи та підбірки</h2><div>
+        ${setLinks('')}
+      </div></nav></div>`;
+const home = `<div class="wrap cattext__in">
+        <div class="prose"><h2>Мотоцикли у Білій Церкві</h2>
+          <p>MOTOMIX продає нову мототехніку на вул. Сухоярська. Можна приїхати, посидіти в сідлі й порівняти моделі наживо, щодня з 9:00 до 20:00.</p>
+          <ul><li><b>Для бездоріжжя:</b> <a href="/catalog/enduro">ендуро</a> та <a href="/catalog/pitbike">пітбайки</a>.</li><li><b>Для міста й траси:</b> <a href="/catalog/road">дорожні мотоцикли</a> та <a href="/catalog/motard">мотарди</a>.</li><li><b>Без бензину:</b> <a href="/catalog/escooter">електроскутери</a> й <a href="/catalog/tricycle">трицикли</a>.</li></ul></div>
+        <div class="cattext__faq"><h2>Часті питання</h2>
+          <details><summary>Де купити мотоцикл у Білій Церкві?</summary><p>У MOTOMIX на вул. Сухоярська. Перед візитом зателефонуйте: +38 093 870 11 07, підготуємо потрібну модель до огляду.</p></details>
+          <details><summary>Чи є документи на техніку?</summary><p>Так, до техніки даємо документи для реєстрації в сервісному центрі МВС, гарантійний талон і товарний чек.</p></details>
+          <details><summary>Чи доставляєте по Україні?</summary><p>Так. Вартість залежить від міста й габаритів, її рахуємо після заявки. Подробиці: <a href="/delivery">доставка та оплата</a>.</p></details></div>
+      </div>`;
+for (const name of ['index', 'catalog']) {
+  const url = new URL(name + '.html', root); let h = await readFile(url, 'utf8'); const eol = h.includes('\r\n') ? '\r\n' : '\n';
+  const html = `<!-- cat:text --><section class="section ${name === 'index' ? '' : 'section--tint '}cattext">${name === 'index' ? home : ''}${nav}</section><!-- /cat:text -->`;
+  await writeFile(url, h.replace(/<!-- cat:text -->[\s\S]*?<!-- \/cat:text -->/, () => html.replace(/\n/g, eol)));
+}
+
+// llms.txt — короткий опис сайту для ШІ-пошуку; список розділів той самий, що й на сторінках
+const site = 'https://motomix.vercel.app';
+const links = [...setLinks('').matchAll(/href="([^"]+)"[^>]*>([^<]+)</g)].map(([, href, name]) => `- [${name}](${site}${href})`);
+await writeFile(new URL('llms.txt', root), `# MOTOMIX
+
+> Магазин нової мототехніки у Білій Церкві: мотоцикли, пітбайки, квадроцикли, електроскутери й трицикли. Огляд наживо, документи для реєстрації, доставка по Україні.
+
+Адреса: Біла Церква, вул. Сухоярська. Телефон: +38 093 870 11 07. Щодня 9:00–20:00.
+
+## Каталог
+
+- [Увесь каталог](${site}/catalog)
+${links.join('\n')}
+
+## Інформація
+
+- [Доставка та оплата](${site}/delivery)
+- [Про магазин](${site}/about)
+- [Контакти](${site}/contacts)
+`);

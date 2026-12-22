@@ -5,6 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { categories: TEXTS, collections: SETS, LAW } = require('./_content.js');
 
 const ROOT = path.join(__dirname, '..');
 const BASE = (process.env.SITE_URL || 'https://motomix.vercel.app').replace(/\/$/, '');
@@ -29,7 +30,13 @@ function load() {
   } catch (e) { console.error('nameOf', e); }
   const seen = new Set();
   const products = window.MM_PRODUCTS.filter((p) => p && p.id && !seen.has(p.id) && seen.add(p.id));
-  return (cache = { products, categories: window.MM_CATEGORIES, nameOf });
+  // та сама модель з тією самою ціною двічі в базі: пошуковику показуємо одну (canonical), у каталозі лишаються обидві
+  const main = new Map(), sameAs = new Map();
+  for (const p of products) {
+    const k = nameOf(p).title.toUpperCase().replace(/\b20\d\d\b/g, '').replace(/\s+/g, ' ').trim() + '|' + Math.round((p.priceUah || 0) / 500);
+    if (p.priceUah && main.has(k)) sameAs.set(p.id, main.get(k)); else main.set(k, p.id);
+  }
+  return (cache = { products, categories: window.MM_CATEGORIES, nameOf, sameAs });
 }
 
 // Валюта — з тексту ціни, який бачить покупець: priceUah в адмінці інколи містить долари.
@@ -58,11 +65,11 @@ function fill(tpl, { title, desc, url, image, extra }) {
 }
 
 function productPage(id) {
-  const { products, categories, nameOf } = load();
+  const { products, categories, nameOf, sameAs } = load();
   const p = products.find((x) => x.id === id);
   if (!p) return null;
-  const n = nameOf(p); n.title = n.title.replace(/[!‼]+/g, '').trim(); const type = p.type || p.cat, cat = categories.find((c) => c.name === type), url = BASE + '/product/' + p.id;
-  const title = `${n.title} — купити у Білій Церкві | MOTOMIX`;
+  const n = nameOf(p); const type = p.type || p.cat, cat = categories.find((c) => c.name === type), url = BASE + '/product/' + (sameAs.get(p.id) || p.id);
+  const title = p.priceUah && p.priceRaw ? `${n.title} — ціна ${p.priceRaw}, купити | MOTOMIX` : `${n.title} — купити у Білій Церкві | MOTOMIX`;
   const price = p.priceRaw || 'Ціна за запитом', offer = money(p);
   const desc = cut(`${n.title}: ${price}. ${n.meta ? n.meta + '. ' : ''}${type}. Доставка по Україні, самовивіз у Білій Церкві. ${String(p.desc || '')}`, 165);
   const gal = (p.gallery && p.gallery.length ? p.gallery : [p.img]).filter(Boolean);
@@ -92,28 +99,68 @@ function productPage(id) {
     .replace(/<\/body>/, () => related.length ? `<noscript><nav aria-label="Схожі товари">${related.map((x) => `<a href="/product/${x.id}">${esc(nameOf(x).title)}</a>`).join(' ')}</nav></noscript>\n</body>` : '</body>');
 }
 
+const fmt = (p) => { const m = money(p); return m ? String(m.price).replace(/\B(?=(\d{3})+$)/g, ' ') + (m.currency === 'USD' ? ' $' : ' ₴') : ''; };
+const strip = (s) => String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const inSet = (p, s, cats) => (!s.brand || p.brand === s.brand) && (!s.cc || p.cc === s.cc) && (!s.moto || (cats.find((c) => c.name === p.type) || {}).group === 'Мотоцикли');
+
+// Посилання на розділи й підбірки: щоб до кожної сторінки можна було дійти з будь-якого розділу.
+function setLinks(current) {
+  const { products, categories } = load();
+  const cats = categories.filter((c) => TEXTS[c.slug] && products.some((p) => p.type === c.name)).map((c) => [c.slug, c.name]);
+  return [...cats, ...Object.entries(SETS).map(([slug, s]) => [slug, s.h1])].filter(([slug]) => slug !== current)
+    .map(([slug, t]) => `<a href="/catalog/${slug}">${esc(t)}</a>`).join('\n        ');
+}
+function textBlock(slug, list) {
+  const t = TEXTS[slug] || SETS[slug];
+  const nav = `<nav class="cattext__nav" aria-label="Розділи та підбірки"><h2>Розділи та підбірки</h2><div>
+        ${setLinks(slug)}
+      </div></nav>`;
+  if (!t) return { html: `<section class="section section--tint cattext"><div class="wrap">${nav}</div></section>`, faq: [] };
+  const priced = list.filter((p) => p.priceUah && money(p)).sort((a, b) => a.priceUah - b.priceUah);
+  const l = { n: list.length, min: priced.length ? fmt(priced[0]) : '', max: priced.length ? fmt(priced[priced.length - 1]) : '', a: (s, text) => `<a href="/catalog/${s}">${text}</a>` };
+  const faq = t.faq(l);
+  return { faq, l, html: `<section class="section section--tint cattext" id="cat-text">
+      <div class="wrap cattext__in">
+        <div class="prose"><h2>${t.h2}</h2>${t.html(l)}</div>
+        <div class="cattext__faq"><h2>Часті питання</h2>${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${a}</p></details>`).join('')}
+        <p class="cattext__src">Категорії прав: ${LAW}, п. 3. Ціни взято з каталогу.</p></div>
+      </div>
+      <div class="wrap">${nav}</div>
+    </section>` };
+}
+
 function catalogPage(slug) {
   const { products, categories, nameOf } = load();
-  const c = categories.find((x) => x.slug === slug);
+  const set = Object.prototype.hasOwnProperty.call(SETS, slug) ? SETS[slug] : null;
+  const c = set ? { name: set.h1, slug, d: set.d } : categories.find((x) => x.slug === slug);
   if (!c) return null;
-  const list = products.filter((p) => p.type === c.name || (c.slug === 'accessories' && p.accessoryCategory));
-  const url = BASE + '/catalog/' + c.slug, title = `${c.name} — купити у Білій Церкві | MOTOMIX`;
-  const desc = cut(`${c.name} у MOTOMIX, Біла Церква${list.length ? `: ${list.length} у каталозі` : ''}. ${c.d || ''} Доставка по Україні.`, 165);
+  const list = set ? products.filter((p) => inSet(p, set, categories)) : products.filter((p) => p.type === c.name || (c.slug === 'accessories' && p.accessoryCategory));
+  if (set && !list.length) return null;
+  if (set) c.img = (list.find((p) => p.img) || {}).img;
+  const text = textBlock(slug, list), from = text.l && text.l.min ? text.l.min : '';
+  const url = BASE + '/catalog/' + c.slug;
+  const name = (TEXTS[slug] || {}).name || c.name;
+  const title = from ? `${name} — купити, ціни від ${from} | MOTOMIX` : `${c.name} — купити у Білій Церкві | MOTOMIX`;
+  const desc = cut(`${name} у MOTOMIX, Біла Церква${list.length ? `: ${list.length} у каталозі${from ? `, від ${from}` : ''}` : ''}. ${c.d || ''} Доставка по Україні.`, 165);
   let extra = crumbs([['Головна', '/'], ['Каталог', '/catalog'], [c.name, '/catalog/' + c.slug]]);
   if (list.length) extra += ld({ '@type': 'ItemList', name: c.name, numberOfItems: list.length, itemListElement: list.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: BASE + '/product/' + p.id, name: nameOf(p).title })) });
   else extra += '<meta name="robots" content="noindex,follow">';
+  if (text.faq.length) extra += ld({ '@type': 'FAQPage', mainEntity: text.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: strip(a) } })) });
+  const page = { h1: c.name, d: c.d, title, img: c.img, ...(set ? { brand: set.brand, cc: set.cc, moto: set.moto } : {}) };
+  extra += '<script>window.MM_PAGE=' + JSON.stringify(page).replace(/</g, '\\u003c') + '</script>';
   const cards = list.map((p) => { const n = nameOf(p); return `<article class="pcard"><div class="pcard__media"><img src="/_vercel/image?url=${encodeURIComponent('/' + String(p.img || '').replace(/^\//, ''))}&amp;w=640&amp;q=85" alt="${esc(n.title)}" loading="lazy" decoding="async" width="450" height="600"></div><div class="pcard__body"><h3 class="pcard__name"><a href="/product/${p.id}">${esc(n.title)}</a></h3><p class="pcard__sub">${esc(n.meta || p.type)}</p><div class="pcard__price">${esc(p.priceRaw || 'Ціна за запитом')}</div></div></article>`; }).join('\n');
   return fill(read('catalog.html'), { title, desc, url, image: absUrl(c.img || 'assets/logo.png'), extra })
     .replace(/(<h1 id="cat-h1">)[\s\S]*?(<\/h1>)/, (m, a, b) => a + esc(c.name) + b)
     .replace(/<p id="cat-desc"><\/p>/, () => `<p id="cat-desc">${esc(c.d)}</p>`)
-    .replace(/(<div class="pgrid" id="catalog-grid">)(<\/div>)/, (m, a, b) => a + cards + b);
+    .replace(/(<div class="pgrid" id="catalog-grid">)(<\/div>)/, (m, a, b) => a + cards + b)
+    .replace(/<!-- cat:text -->[\s\S]*?<!-- \/cat:text -->/, () => text.html);
 }
 
 function sitemap() {
-  const { products, categories } = load();
+  const { products, categories, sameAs } = load();
   const used = new Set(products.map((p) => p.type));
   const urls = ['/', '/catalog', '/about', '/delivery', '/contacts',
-    ...categories.filter((c) => used.has(c.name)).map((c) => '/catalog/' + c.slug), ...products.map((p) => '/product/' + p.id)];
+    ...categories.filter((c) => used.has(c.name)).map((c) => '/catalog/' + c.slug), ...Object.keys(SETS).map((s) => '/catalog/' + s), ...products.filter((p) => !sameAs.has(p.id)).map((p) => '/product/' + p.id)];
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.map((u) => `  <url><loc>${esc(BASE + u)}</loc></url>`).join('\n') + '\n</urlset>\n';
 }
 
@@ -140,3 +187,5 @@ module.exports = (req, res) => {
     return res.status(200).send(read(one(q.kind) === 'product' ? 'product.html' : 'catalog.html').replace(/<meta name="robots"[^>]*>/, ''));
   }
 };
+module.exports.setLinks = setLinks;
+module.exports.load = load;
