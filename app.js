@@ -737,7 +737,6 @@ function renderProduct() {
       ${lead}
       <div class="pdp__status">
         <span class="pdp__stock${p.stock ? " stock--confirm" : ""}">${stockOf(p)}</span>
-        ${p.displayName ? "" : `<span class="pdp__stars">${Array(5).fill(ico('ic-star')).join('')}</span><span class="pdp__revn">${REVIEWS.length} відгуки</span>`}
       </div>
       <div class="pdp__price"><b>${priceText(p)}</b></div>
       <div class="pdp__actions">
