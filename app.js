@@ -104,9 +104,31 @@ const nmCap = (t) => t.includes("-")
   ? t.split("-").map(x => x.length <= 2 ? x.toUpperCase() : x[0].toUpperCase() + x.slice(1).toLowerCase()).join("-")
   : (t.length <= 4 || /\d/.test(t)) ? t.toUpperCase() : t[0].toUpperCase() + t.slice(1).toLowerCase();
 
+/* Довгі або обрізані назви з оголошень. Ключ — точна назва з бази: змінили її в адмінці — правило більше не діє. */
+const NM_FIX = {
+  "Противотуманки для мото 12 В три різних кольори нові.": "Протитуманки LED для мото",
+  "Kovi lite 300 HS, kovi lite 300, kovi 300 pro": "KOVI Lite 300 HS",
+  "Kovi 300 pro motard, kovi 450i pro, kovi max 300, kovi jn250 НОВІ": "KOVI на мотардах: 300 Pro, Max 300, JN 250",
+  "Новий shineray 300 2026 nitroX": "SHINERAY Nitrox 300",
+  "Новий Kovi lite R 300 2026": "KOVI Lite 300 R",
+  "В продажу kovi jn 250 2026 motard": "KOVI JN 250 Motard",
+  "Квадроцикел сок мото Terra X 250cc 2026р": "SOK MOTO Terra X 250",
+  "Мотоцикл LIFAN — ендуро / крос 250 , 2026": "LIFAN Enduro 250",
+};
+const nmCase = (t) => t.replace(/\b(lite|max|pit|pro|x-ride)\b/gi, (w) => w.toLowerCase().replace(/(^|-)[a-z]/g, (x) => x.toUpperCase()))
+  .replace(/\bFLIT\b/, "FLiT").replace(/(\d)w\b/, "$1W");
+
 const _nmCache = new Map();
 function nameOf(p) {
-  if (p.displayName) return { title: p.displayName.replace(/[!‼❗️]+/g, "").replace(/\s+нов(ий|а)\s*$/i, "").replace(/\s+/g, " ").trim(), meta: p.cc ? p.cc + " см³" : (p.type || "") };
+  const nmRaw = (p.displayName || p.name || "").trim(), nmYear = (nmRaw.match(/\b(20\d{2})(?!\d)/) || [])[1] || "";
+  const nmMeta = [nmYear && nmYear + " р.", p.cc ? p.cc + " см³" : ""].filter(Boolean).join(" · ");
+  if (NM_FIX[nmRaw]) return { title: NM_FIX[nmRaw], meta: nmMeta };
+  if (p.displayName) {
+    let t = nmRaw.replace(/[!‼❗️]+/g, "").replace(/\s+нов(ий|а)\s*$/i, "").replace(/\s+20\d{2}(?!\d)/, "").replace(/\s+cc(?![a-z])/i, "").replace(/\s+/g, " ").trim();
+    if (p.brand && p.brand !== "MOTOMIX") t = t.replace(new RegExp("^" + p.brand.replace(/\s+/g, "\\s?"), "i"), p.brand);
+    t = t.split(" ").map((w, i) => i && /^[a-z]{2,3}$/.test(w) ? w.toUpperCase() : w).join(" ");
+    return { title: nmCase(t), meta: nmMeta || p.type || "" };
+  }
   if (_nmCache.has(p.id)) return _nmCache.get(p.id);
   let s = (p.name || "")
     .replace(/[‍⁠️]/g, "")
@@ -146,7 +168,7 @@ function nameOf(p) {
   if (kw) meta.push(kw + " Вт");
   if (inj) meta.push("інжектор");
   if (kids) meta.push("дитячий");
-  const r = { title, meta: meta.join(" · ") };
+  const r = { title: nmCase(title), meta: meta.join(" · ") };
   _nmCache.set(p.id, r);
   return r;
 }
@@ -679,7 +701,9 @@ function renderProduct() {
   const root = document.getElementById('pdp'); if (!root) return;
   const p = PRODUCTS.find(x => x.id === qs('id')) || PRODUCTS[0];
   const n = nameOf(p);
-  document.title = p.priceUah && p.priceRaw ? `${n.title} — ціна ${p.priceRaw}, купити | MOTOMIX` : `${n.title} — купити у Білій Церкві | MOTOMIX`;
+  // сервер (api/page.js) уже поклав у розмітку заголовок, відповідь зверху й таблицю — беремо їх як є
+  const ready = root.querySelector('.specs'), specs = ready ? ready.outerHTML : '', lead = root.querySelector('.pdp__lead')?.outerHTML || '';
+  if (!ready) document.title = `${n.title} — купити у Білій Церкві | MOTOMIX`;
   const gal = (p.gallery && p.gallery.length) ? p.gallery : [p.img];
   const needMore = (p.desc || "").length > 320;
 
@@ -710,6 +734,7 @@ function renderProduct() {
       </div>
       <h1 class="pdp__title">${n.title}</h1>
       ${n.meta ? `<p class="pdp__sub">${n.meta}</p>` : ""}
+      ${lead}
       <div class="pdp__status">
         <span class="pdp__stock${p.stock ? " stock--confirm" : ""}">${stockOf(p)}</span>
         ${p.displayName ? "" : `<span class="pdp__stars">${Array(5).fill(ico('ic-star')).join('')}</span><span class="pdp__revn">${REVIEWS.length} відгуки</span>`}
@@ -721,7 +746,7 @@ function renderProduct() {
       </div>
       <a class="pdp__call" href="tel:+380938701107">${ico("ic-phone")} +38 093 870 11 07 — відповімо за 30 секунд</a>
 
-      <dl class="facts facts--pdp">${factsOf(p).map(f => `<div class="facts__r"><dt>${f.k}</dt><dd>${f.href ? `<a href="${f.href}">${f.v}</a>` : f.v}</dd></div>`).join("")}</dl>
+      ${specs || `<dl class="facts facts--pdp">${factsOf(p).map(f => `<div class="facts__r"><dt>${f.k}</dt><dd>${f.href ? `<a href="${f.href}">${f.v}</a>` : f.v}</dd></div>`).join("")}</dl>`}
 
       <div class="acc">
         <div class="acc__i"><button class="acc__q">Доставка та оплата ${ico("ic-plus")}</button>

@@ -5,6 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const { view, flat, isMulti } = require('./_product.js');
 const { categories: TEXTS, collections: SETS, guides: GUIDES, LAW } = require('./_content.js');
 
 const ROOT = path.join(__dirname, '..');
@@ -30,11 +31,18 @@ function load() {
   } catch (e) { console.error('nameOf', e); }
   const seen = new Set();
   const products = window.MM_PRODUCTS.filter((p) => p && p.id && !seen.has(p.id) && seen.add(p.id));
-  // та сама модель з тією самою ціною двічі в базі: пошуковику показуємо одну (canonical), у каталозі лишаються обидві
+  // та сама модель двічі в базі (ціна в межах 3% або той самий опис): пошуковику показуємо одну (canonical), у каталозі лишаються обидві
   const main = new Map(), sameAs = new Map();
   for (const p of products) {
-    const k = nameOf(p).title.toUpperCase().replace(/\b20\d\d\b/g, '').replace(/\s+/g, ' ').trim() + '|' + Math.round((p.priceUah || 0) / 500);
-    if (p.priceUah && main.has(k)) sameAs.set(p.id, main.get(k)); else main.set(k, p.id);
+    if (!p.priceUah || isMulti(p)) continue;
+    // NB300 — марка двигуна, 48F — вилка: це не окремі моделі
+    const k = nameOf(p).title.toUpperCase().replace(/\s+(NB300|48F)\b/g, '');
+    const d = flat(p.desc), sum = p.priceUah;
+    const twin = (main.get(k) || []).find((m) => Math.abs(m.sum - sum) <= sum * 0.03 || (d.length > 700 && m.d.slice(0, 700) === d.slice(0, 700)));
+    if (!twin) { main.set(k, (main.get(k) || []).concat({ id: p.id, d, sum })); continue; }
+    // головною лишається перша картка; якщо в неї порожній опис — та, де він є
+    if (twin.d.length < 100 && d.length > 700) { for (const [a, b] of sameAs) if (b === twin.id) sameAs.set(a, p.id); sameAs.set(twin.id, p.id); twin.id = p.id; twin.d = d; }
+    else sameAs.set(p.id, twin.id);
   }
   return (cache = { products, categories: window.MM_CATEGORIES, nameOf, sameAs });
 }
@@ -69,28 +77,39 @@ function productPage(id) {
   const p = products.find((x) => x.id === id);
   if (!p) return null;
   const n = nameOf(p); const type = p.type || p.cat, cat = categories.find((c) => c.name === type), url = BASE + '/product/' + (sameAs.get(p.id) || p.id);
-  const title = p.priceUah && p.priceRaw ? `${n.title} — ціна ${p.priceRaw}, купити | MOTOMIX` : `${n.title} — купити у Білій Церкві | MOTOMIX`;
-  const price = p.priceRaw || 'Ціна за запитом', offer = money(p);
-  const desc = cut(`${n.title}: ${price}. ${n.meta ? n.meta + '. ' : ''}${type}. Доставка по Україні, самовивіз у Білій Церкві. ${String(p.desc || '')}`, 165);
+  const price = p.priceRaw || 'Ціна за запитом', offer = money(p), v = view(p, n, fmt(p));
+  const title = v.title;
+  const desc = cut(v.multi ? `${v.lead} Доставка по Україні, самовивіз у Білій Церкві.` : `${n.title}: ${offer ? 'ціна ' + fmt(p) : 'ціна за запитом'}. ${v.brief.length ? v.brief.join(', ') + '. ' : ''}${type}. Доставка по Україні, самовивіз у Білій Церкві. ${v.brief.length > 2 ? '' : flat(p.desc)}`, 160);
   const gal = (p.gallery && p.gallery.length ? p.gallery : [p.img]).filter(Boolean);
   const trail = [['Головна', '/'], ['Каталог', '/catalog']];
   if (cat) trail.push([cat.name, '/catalog/' + cat.slug]);
   trail.push([n.title, '/product/' + p.id]);
   let extra = crumbs(trail);
-  if (offer) {
-    const o = { '@type': 'Offer', url, price: offer.price, priceCurrency: offer.currency, seller: { '@id': BASE + '/#store' } };
+  if (offer && !v.multi) {
+    const o = { '@type': 'Offer', url, price: offer.price, priceCurrency: offer.currency, itemCondition: 'https://schema.org/NewCondition', seller: { '@id': BASE + '/#store' } };
     if (!/уточн/i.test(p.stock || '')) o.availability = 'https://schema.org/InStock';
-    extra += ld({ '@type': 'Product', '@id': url + '#product', name: n.title, sku: p.id, category: type, image: gal.slice(0, 6).map(absUrl),
-      description: cut(p.desc || n.title, 1500), ...(p.brand ? { brand: { '@type': 'Brand', name: p.brand } } : {}), offers: o });
+    extra += ld({ '@type': 'Product', '@id': url + '#product', name: n.title, ...(v.also ? { alternateName: v.also } : {}), sku: p.id, category: type, image: gal.slice(0, 6).map(absUrl),
+      description: cut([v.lead, flat(p.desc)].filter(Boolean).join(' ') || n.title, 1500), ...(p.brand ? { brand: { '@type': 'Brand', name: p.brand } } : {}),
+      ...(v.table.length ? { additionalProperty: v.table.map(([name, value]) => ({ '@type': 'PropertyValue', name, value })) } : {}), offers: o });
   }
   const related = products.filter((x) => (x.type || x.cat) === type && x.id !== p.id).slice(0, 5);
+  // Відповідь зверху й таблиця: app.js переносить ці блоки у свою верстку без змін (renderProduct).
+  const row = (k, val) => `<tr><th scope="row">${k}</th><td>${val}</td></tr>`;
+  const bySet = Object.entries(SETS).filter(([, x]) => inSet(p, x, categories)).map(([slug, x]) => [slug, x.h1]);
+  const more = [...(cat && TEXTS[cat.slug] ? [[cat.slug, (TEXTS[cat.slug] || {}).name || cat.name]] : []), ...bySet];
+  const specs = `<section class="specs"><h2 class="specs__t">Характеристики</h2><div class="gtable"><table><tbody>${[
+    row('Бренд', esc(p.brand)), row('Тип', esc(type)), row('Стан', 'Новий'),
+    ...v.table.map(([k, val]) => row(esc(k), k === 'Категорія прав' ? `<a href="/porady/kategoriya-prav-na-mototsykl">${esc(val)}</a>` : /^Шини/.test(k) ? esc(val).split(' / ').map((x) => `<span class="nw">${x}</span>`).join(' / ') : esc(val))),
+    ...(v.also ? [row('Назву пишуть і так', esc(v.also))] : [])].join('')}</tbody></table></div>
+      ${more.length ? `<p class="specs__more">Порівняйте: ${more.map(([slug, t]) => `<a href="/catalog/${slug}">${esc(t)}</a>`).join(', ')}.</p>` : ''}</section>`;
   const body = `<div class="pdp__info">
       <div class="crumbs crumbs--pdp">${trail.slice(0, -1).map(([t, u]) => `<a href="${u}">${esc(t)}</a><em>›</em>`).join('')}<span>${esc(n.title)}</span></div>
       <h1 class="pdp__title">${esc(n.title)}</h1>
       ${n.meta ? `<p class="pdp__sub">${esc(n.meta)}</p>` : ''}
+      ${v.lead ? `<p class="pdp__lead">${esc(v.lead)}</p>` : ''}
       <div class="pdp__price"><b>${esc(price)}</b></div>
       <img src="/${esc(String(gal[0] || '').replace(/^\//, ''))}" alt="${esc(n.title)}" width="450" height="600">
-      <ul><li>Бренд: ${esc(p.brand)}</li>${p.cc ? `<li>Обʼєм двигуна: ${esc(p.cc)} см³</li>` : ''}<li>Тип: ${esc(type)}</li></ul>
+      ${specs}
       <h2>Опис</h2><p>${esc(p.desc).replace(/\n+/g, '<br>')}</p>
       <h2>Доставка та оплата</h2><ul><li>Доставка по всій Україні, без передоплати</li><li>Самовивіз: вул. Сухоярська, Біла Церква</li><li>Готівка, картка, безготівковий розрахунок</li></ul>
     </div>`;
