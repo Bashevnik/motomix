@@ -108,7 +108,7 @@ const nmCap = (t) => t.includes("-")
 const NM_FIX = {
   "Противотуманки для мото 12 В три різних кольори нові.": "Протитуманки LED для мото",
   "Kovi lite 300 HS, kovi lite 300, kovi 300 pro": "KOVI Lite 300 HS",
-  "Kovi 300 pro motard, kovi 450i pro, kovi max 300, kovi jn250 НОВІ": "KOVI на мотардах: 300 Pro, Max 300, JN 250",
+  "Kovi 300 pro motard, kovi 450i pro, kovi max 300, kovi jn250 НОВІ": "KOVI на мотардах: різні моделі",
   "Новий shineray 300 2026 nitroX": "SHINERAY Nitrox 300",
   "Новий Kovi lite R 300 2026": "KOVI Lite 300 R",
   "В продажу kovi jn 250 2026 motard": "KOVI JN 250 Motard",

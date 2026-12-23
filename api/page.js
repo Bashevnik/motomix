@@ -5,7 +5,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
-const { view, flat, isMulti } = require('./_product.js');
+const { view, flat, isMulti, specs: specsOf } = require('./_product.js');
 const { categories: TEXTS, collections: SETS, guides: GUIDES, LAW } = require('./_content.js');
 
 const ROOT = path.join(__dirname, '..');
@@ -99,7 +99,7 @@ function productPage(id) {
   const more = [...(cat && TEXTS[cat.slug] ? [[cat.slug, (TEXTS[cat.slug] || {}).name || cat.name]] : []), ...bySet];
   const specs = `<section class="specs"><h2 class="specs__t">Характеристики</h2><div class="gtable"><table><tbody>${[
     row('Бренд', esc(p.brand)), row('Тип', esc(type)), row('Стан', 'Новий'),
-    ...v.table.map(([k, val]) => row(esc(k), k === 'Категорія прав' ? `<a href="/porady/kategoriya-prav-na-mototsykl">${esc(val)}</a>` : /^Шини/.test(k) ? esc(val).split(' / ').map((x) => `<span class="nw">${x}</span>`).join(' / ') : esc(val))),
+    ...v.table.map(([k, val]) => row(esc(k), k === 'Категорія прав' ? `<a href="/porady/kategoriya-prav-na-mototsykl">${esc(val)}</a>` : /^Шини/.test(k) && val.includes(' / ') ? esc(val).split(' / ').map((x) => `<span class="nw">${x}</span>`).join(' / ') : esc(val))),
     ...(v.also ? [row('Назву пишуть і так', esc(v.also))] : [])].join('')}</tbody></table></div>
       ${more.length ? `<p class="specs__more">Порівняйте: ${more.map(([slug, t]) => `<a href="/catalog/${slug}">${esc(t)}</a>`).join(', ')}.</p>` : ''}</section>`;
   const body = `<div class="pdp__info">
@@ -125,10 +125,25 @@ const inSet = (p, s, cats) => (!s.brand || p.brand === s.brand) && (!s.cc || p.c
 // Посилання на розділи й підбірки: щоб до кожної сторінки можна було дійти з будь-якого розділу.
 function setLinks(current) {
   const { products, categories } = load();
-  const cats = categories.filter((c) => TEXTS[c.slug] && products.some((p) => p.type === c.name)).map((c) => [c.slug, c.name]);
+  const cats = categories.filter((c) => TEXTS[c.slug] && products.some((p) => p.type === c.name)).map((c) => [c.slug, TEXTS[c.slug].nav || c.name]);
   return [...cats, ...Object.entries(SETS).map(([slug, s]) => [slug, s.h1])].filter(([slug]) => slug !== current)
     .map(([slug, t]) => `<a href="/catalog/${slug}">${esc(t)}</a>`)
     .concat(Object.entries(GUIDES).filter(([slug]) => slug !== current).map(([slug, g]) => `<a href="/porady/${slug}">${esc(g.nav)}</a>`)).join('\n        ');
+}
+// Таблиця порівняння з каталогу: повтори й оголошення на кілька моделей не потрапляють.
+const COLS = {
+  moto: ['Двигун', (s, p) => [(s.vol || p.cc) && (s.vol || p.cc) + ' см³', s.hp && s.hp + ' к.с.'].filter(Boolean).join(', ')],
+  seat: ['Сідло', (s) => s.seat && s.seat + ' мм'], watt: ['Двигун', (s) => s.power && s.power + ' Вт'],
+  range: ['Запас ходу', (s) => s.range && [s.rangeUp, s.range, 'км'].filter(Boolean).join(' ')], load: ['Вантаж', (s) => s.load && 'до ' + s.load + ' кг'], top: ['Швидкість', (s) => s.top && s.top + ' км/год'],
+};
+// у базі частина мотардів записана як «Ендуро»
+const motards = () => { const { products, nameOf } = load(); return products.filter((p) => view(p, nameOf(p), '').kind === 'мотард'); };
+function compare(kind, cols, list) {
+  const { nameOf, sameAs } = load(), from = kind === 'motard' ? motards() : list;
+  const uah = (p) => p.priceUah || (money(p) || {}).price || 0;
+  const items = from.filter((p) => !sameAs.has(p.id) && !isMulti(p)).sort((a, b) => (uah(a) || 1e9) - (uah(b) || 1e9));
+  return `<div class="gtable"><table><thead><tr>${['Модель', 'Ціна', ...cols.map((c) => COLS[c][0])].map((x) => `<th>${x}</th>`).join('')}</tr></thead><tbody>${items.map((p) => { const s = specsOf(p);
+    return `<tr><td><a href="/product/${p.id}">${esc(nameOf(p).title)}</a></td><td><b>${fmt(p) || 'за запитом'}</b></td>${cols.map((c) => `<td>${esc(COLS[c][1](s, p) || '—')}</td>`).join('')}</tr>`; }).join('')}</tbody></table></div>`;
 }
 function textBlock(slug, list) {
   const t = TEXTS[slug] || SETS[slug];
@@ -136,8 +151,8 @@ function textBlock(slug, list) {
         ${setLinks(slug)}
       </div></nav>`;
   if (!t) return { html: `<section class="section section--tint cattext"><div class="wrap">${nav}</div></section>`, faq: [] };
-  const priced = list.filter((p) => p.priceUah && money(p)).sort((a, b) => a.priceUah - b.priceUah);
-  const l = { n: list.length, min: priced.length ? fmt(priced[0]) : '', max: priced.length ? fmt(priced[priced.length - 1]) : '', a: (s, text) => `<a href="/catalog/${s}">${text}</a>` };
+  const priced = (slug === 'motard' ? motards() : list).filter((p) => p.priceUah && money(p) && !isMulti(p)).sort((a, b) => a.priceUah - b.priceUah);
+  const l = { n: list.length, min: priced.length ? fmt(priced[0]) : '', max: priced.length ? fmt(priced[priced.length - 1]) : '', a: (s, text) => `<a href="/catalog/${s}">${text}</a>`, g: (s, text) => `<a href="/porady/${s}">${text}</a>`, has: (cc) => list.some((p) => p.cc === cc), compare: (kind, cols) => compare(kind, cols, list) };
   const faq = t.faq(l);
   return { faq, l, html: `<section class="section section--tint cattext" id="cat-text">
       <div class="wrap cattext__in">
@@ -152,25 +167,26 @@ function textBlock(slug, list) {
 function catalogPage(slug) {
   const { products, categories, nameOf } = load();
   const set = Object.prototype.hasOwnProperty.call(SETS, slug) ? SETS[slug] : null;
-  const c = set ? { name: set.h1, slug, d: set.d } : categories.find((x) => x.slug === slug);
-  if (!c) return null;
+  const c = set ? { name: set.h1, slug, d: set.d } : { ...(categories.find((x) => x.slug === slug) || {}) };
+  if (!c.slug) return null;
   const list = set ? products.filter((p) => inSet(p, set, categories)) : products.filter((p) => p.type === c.name || (c.slug === 'accessories' && p.accessoryCategory));
   if (set && !list.length) return null;
   if (set) c.img = (list.find((p) => p.img) || {}).img;
   const text = textBlock(slug, list), from = text.l && text.l.min ? text.l.min : '';
   const url = BASE + '/catalog/' + c.slug;
-  const name = (TEXTS[slug] || {}).name || c.name;
+  const own = TEXTS[slug] || {}, name = own.name || c.name, h1 = own.h1 || c.name;
+  if (own.d) c.d = own.d;
   const title = from ? `${name} — купити, ціни від ${from} | MOTOMIX` : `${name}: вибір і ціни за запитом | MOTOMIX`;
   const desc = cut(`${name} у MOTOMIX, Біла Церква${list.length ? `: ${list.length} у каталозі${from ? `, від ${from}` : ''}` : ''}. ${c.d || ''} Доставка по Україні.`, 165);
   let extra = crumbs([['Головна', '/'], ['Каталог', '/catalog'], [c.name, '/catalog/' + c.slug]]);
   if (list.length) extra += ld({ '@type': 'ItemList', name: c.name, numberOfItems: list.length, itemListElement: list.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: BASE + '/product/' + p.id, name: nameOf(p).title })) });
   else extra += '<meta name="robots" content="noindex,follow">';
   if (text.faq.length) extra += ld({ '@type': 'FAQPage', mainEntity: text.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: strip(a) } })) });
-  const page = { h1: c.name, d: c.d, title, img: c.img, ...(set ? { brand: set.brand, cc: set.cc, moto: set.moto } : {}) };
+  const page = { h1, d: c.d, title, img: c.img, ...(set ? { brand: set.brand, cc: set.cc, moto: set.moto } : {}) };
   extra += '<script>window.MM_PAGE=' + JSON.stringify(page).replace(/</g, '\\u003c') + '</script>';
   const cards = list.map((p) => { const n = nameOf(p); return `<article class="pcard"><div class="pcard__media"><img src="/_vercel/image?url=${encodeURIComponent('/' + String(p.img || '').replace(/^\//, ''))}&amp;w=640&amp;q=85" alt="${esc(n.title)}" loading="lazy" decoding="async" width="450" height="600"></div><div class="pcard__body"><h3 class="pcard__name"><a href="/product/${p.id}">${esc(n.title)}</a></h3><p class="pcard__sub">${esc(n.meta || p.type)}</p><div class="pcard__price">${esc(p.priceRaw || 'Ціна за запитом')}</div></div></article>`; }).join('\n');
   return fill(read('catalog.html'), { title, desc, url, image: absUrl(c.img || 'assets/logo.png'), extra })
-    .replace(/(<h1 id="cat-h1">)[\s\S]*?(<\/h1>)/, (m, a, b) => a + esc(c.name) + b)
+    .replace(/(<h1 id="cat-h1">)[\s\S]*?(<\/h1>)/, (m, a, b) => a + esc(h1) + b)
     .replace(/<p id="cat-desc"><\/p>/, () => `<p id="cat-desc">${esc(c.d)}</p>`)
     .replace(/(<div class="pgrid" id="catalog-grid">)(<\/div>)/, (m, a, b) => a + cards + b)
     .replace(/<!-- cat:text -->[\s\S]*?<!-- \/cat:text -->/, () => text.html);
