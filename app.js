@@ -51,7 +51,12 @@ const typeOfSlug = (slug) => (CATEGORIES.find((c) => c.slug === slug) || {}).nam
 
 const urlType = (name) => { const s = slugOf(name); return s ? '/catalog/' + s : '/catalog'; };
 const urlProduct = (id) => '/product/' + id;
-const urlBrand = (b) => '/catalog?brand=' + encodeURIComponent(b);
+// марки зі своєю сторінкою (api/_content.js → collections) ведуть на неї, а не на фільтр ?brand=:
+// фільтр має canonical /catalog, і Google вважає його дублем
+const BRAND_PAGES = { KOVI: 'kovi', LIFAN: 'lifan', GEON: 'geon', KAYO: 'kayo', FADA: 'fada' };
+const urlBrand = (b) => { const s = BRAND_PAGES[String(b || '').toUpperCase()]; return s ? '/catalog/' + s : '/catalog?brand=' + encodeURIComponent(b); };
+// 250 і 300 кубів мають свої сторінки, але лише для мотоциклів (як у api/page.js → inSet)
+const urlCc = (p) => (p.cc == 250 || p.cc == 300) && (CATEGORIES.find((c) => c.name === (p.type || p.cat)) || {}).group === 'Мотоцикли' ? '/catalog/' + p.cc + '-kubiv' : '/catalog?cc=' + p.cc;
 
 /* що просять у поточній адресі */
 function routeParams() {
@@ -175,7 +180,7 @@ function nameOf(p) {
 
 const factsOf = (p) => {
   const f = [{ k: "Бренд", v: p.brand, href: urlBrand(p.brand) }];
-  if (p.cc) f.push({ k: "Обʼєм двигуна", v: p.cc + " см³", href: "/catalog?cc=" + p.cc });
+  if (p.cc) f.push({ k: "Обʼєм двигуна", v: p.cc + " см³", href: urlCc(p) });
   f.push({ k: "Тип", v: p.type || p.cat, href: urlType(p.type || p.cat) });
   f.push({ k: "Стан", v: "Новий", href: null });
   return f;
