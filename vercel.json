@@ -68,7 +68,7 @@
   ],
   "functions": {
     "api/page.js": {
-      "includeFiles": "{product.html,catalog.html,delivery.html,data.js,catalog-overrides.js,app.js}"
+      "includeFiles": "{product.html,catalog.html,delivery.html,404.html,data.js,catalog-overrides.js,app.js}"
     }
   },
   "images": {

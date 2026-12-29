@@ -257,7 +257,9 @@ module.exports = (req, res) => {
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     if (!html) {
       res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=60');
-      return res.status(404).send('<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Сторінку не знайдено — MOTOMIX</title></head><body style="font-family:sans-serif;padding:40px;text-align:center"><h1>Сторінку не знайдено</h1><p>Можливо, товар уже продано.</p><p><a href="/catalog">Перейти до каталогу</a></p></body></html>');
+      let page404;
+      try { page404 = read('404.html'); } catch (e) { page404 = null; }
+      return res.status(404).send(page404 || '<!DOCTYPE html><html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Сторінку не знайдено — MOTOMIX</title></head><body style="font-family:sans-serif;padding:40px;text-align:center"><h1>Сторінку не знайдено</h1><p>Можливо, товар уже продано.</p><p><a href="/catalog">Перейти до каталогу</a></p></body></html>');
     }
     res.setHeader('Cache-Control', 'public, max-age=0, s-maxage=600, stale-while-revalidate=86400');
     return res.status(200).send(html);
