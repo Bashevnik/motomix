@@ -176,7 +176,8 @@ function catalogPage(slug) {
   const url = BASE + '/catalog/' + c.slug;
   const own = TEXTS[slug] || {}, name = own.name || c.name, h1 = own.h1 || c.name;
   if (own.d) c.d = own.d;
-  const title = from ? `${name} — купити, ціни від ${from} | MOTOMIX` : `${name}: вибір і ціни за запитом | MOTOMIX`;
+  const tn = own.t || name; // own.t: назва для <title> під локальний запит (напр. «… в Білій Церкві»)
+  const title = from ? `${tn} — купити, ціни від ${from} | MOTOMIX` : `${tn}: вибір і ціни за запитом | MOTOMIX`;
   const desc = cut(`${name} у MOTOMIX, Біла Церква${list.length ? `: ${list.length} у каталозі${from ? `, від ${from}` : ''}` : ''}. ${c.d || ''} Доставка по Україні.`, 165);
   let extra = crumbs([['Головна', '/'], ['Каталог', '/catalog'], [c.name, '/catalog/' + c.slug]]);
   if (list.length) extra += ld({ '@type': 'ItemList', name: c.name, numberOfItems: list.length, itemListElement: list.map((p, i) => ({ '@type': 'ListItem', position: i + 1, url: BASE + '/product/' + p.id, name: nameOf(p).title })) });
